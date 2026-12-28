@@ -39,6 +39,14 @@
 | ![UE 5.9 晴朗午后水体](docs/media/unreal-natural/water_noon.png)<br>晴朗午后近岸水体折射与岸线 | ![UE 5.9 湖畔晨雾](docs/media/unreal-natural/mist.png)<br>湖畔晨雾与大气散射 |
 | ![UE 5.9 主炮轰击](docs/media/unreal-natural/cannon_explosion.png)<br>主炮轰击、火光与 Chaos 破坏 | ![UE 5.9 红狼近景](docs/media/unreal-natural/hunter.png)<br>UE 5.9 实机红狼与战车近景 |
 
+### Unreal Engine 5.9 水库基础版（`unreal/`）
+
+| 水库雪山光照与水体 | 车载武器与战斗特效 |
+| :---: | :---: |
+| ![UE 5.9 基础版黄昏倒影](docs/media/unreal/water_sunset.png)<br>水库黄昏倒影与远景雪山电厂 | ![UE 5.9 基础版晴朗午后](docs/media/unreal/water_noon.png)<br>晴朗午后水库与岸线视角 |
+| ![UE 5.9 基础版导弹齐射](docs/media/unreal/missile_salvo.png)<br>多联装导弹齐射与烟迹 | ![UE 5.9 基础版激光雷电](docs/media/unreal/laser_thunder.png)<br>战车激光与雷电武器实机特效 |
+| ![UE 5.9 基础版主炮爆炸](docs/media/unreal/cannon_explosion.png)<br>主炮命中爆炸与火光 | ![UE 5.9 基础版山脊堡垒资产](docs/media/unreal/ridge_assets.png)<br>南岸山脊掩体与林地材质细节 |
+
 ---
 
 ## 实机演示视频
@@ -88,7 +96,7 @@ python3 tools/check_world.py
 python3 tools/macos.py --export "$PWD/versions/local-build/RedWolf.app"
 ```
 
-### 2. Unreal Engine 5.9 水库自然版（macOS Apple Silicon）
+### 2. Unreal Engine 5.9 水库自然版（`unreal-natural/`，macOS Apple Silicon）
 
 需要本机已安装 **Unreal Engine 5.9**、完整 **Xcode** 与 **Metal Toolchain**（无发行包时给 `prepare` 加 `--source` 从当前 Godot 源码导入）：
 
@@ -98,6 +106,15 @@ python3 unreal-natural/Tools/reservoir.py doctor
 python3 unreal-natural/Tools/reservoir.py prepare --source
 python3 unreal-natural/Tools/reservoir.py build
 python3 unreal-natural/Tools/reservoir.py play
+```
+
+### 3. Unreal Engine 5.9 水库基础版（`unreal/`，macOS Apple Silicon）
+
+```sh
+python3 unreal/Tools/reservoir.py doctor
+python3 unreal/Tools/reservoir.py prepare --source
+python3 unreal/Tools/reservoir.py build
+python3 unreal/Tools/reservoir.py play
 ```
 
 ---
