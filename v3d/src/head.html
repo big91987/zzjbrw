@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>重装机兵外传 · 红狼历险记 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#07060a;overflow:hidden;color:#e8e0d0;cursor:default;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;background:#050407}
+#gl,#ui{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#ui{pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:5px;text-align:center;font-size:12px;letter-spacing:.05em;color:#9a928c;pointer-events:none;line-height:1.6;padding:0 8px;text-shadow:0 1px 3px #000,0 0 8px #000;transition:opacity 1.5s}
+#hint span{display:inline-block;white-space:nowrap;margin:0 .45em;line-height:1.35}
+#hint.compact span{font-size:11px;margin:0 .25em}
+#hint.dim{opacity:.0}
+#err{position:fixed;left:8px;top:8px;right:8px;color:#ff8070;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none;z-index:9;transition:opacity 1s;text-shadow:0 1px 2px #000}
+body.touch #hint{display:none}
+#pad{display:none;position:fixed;inset:auto 0 0 0;justify-content:space-between;align-items:flex-end;padding:0 14px 16px;box-sizing:border-box;pointer-events:none;z-index:5}
+body.touch #pad{display:flex}
+#pad .stick{position:relative;width:128px;height:128px;border-radius:50%;background:rgba(20,16,22,.4);border:2px solid rgba(255,255,255,.2);pointer-events:auto;touch-action:none}
+#pad .knob{position:absolute;left:39px;top:39px;width:46px;height:46px;border-radius:50%;background:rgba(255,220,140,.4);border:2px solid rgba(255,220,140,.65)}
+#pad .btns{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:7px;pointer-events:auto}
+#pad .btns b{display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(40,30,36,.55);border:2px solid rgba(255,255,255,.28);color:#f0e0c0;font-size:13px;font-weight:600;touch-action:none}
+#pad .btns b:active{background:rgba(170,50,40,.8)}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas><canvas id="ui"></canvas></div>
+<div id="hint"><span>W/S 油门·倒车</span><span>Shift+W 推进加速</span><span>A/D 转向</span><span>鼠标 瞄准</span><span>左键/J 主炮</span><span>右键/K 副炮</span><span>空格 S-E</span><span>E 互动</span><span>Tab 菜单·装备</span><span>Q/R 镜头</span><span>1 切换天气</span><span>M 静音</span><span>C 扫描线</span><span>P 拍照</span></div>
+<div id="pad">
+  <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+  <div class="btns"><b data-k="se">S-E</b><b data-k="mg">副炮</b><b data-k="fire">主炮</b><b data-k="b">菜单</b><b data-k="e">互动</b><b data-k="up">油门</b></div>
+</div>
+<div id="err"></div>
+<script>

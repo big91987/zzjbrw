@@ -1,0 +1,48 @@
+# macOS & local tooling
+.DS_Store
+.claude/
+.ruff_cache/
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+
+# Local engine runtime & release packages
+.runtime/
+versions/
+
+# Godot import cache & local verification captures
+godot/.godot/
+godot/shots/*
+!godot/shots/.gdignore
+
+# Unreal Engine generated artifacts & caches
+unreal/.vs/
+unreal/.idea/
+unreal/.ruff_cache/
+unreal/Binaries/
+unreal/Build/Mac/FileOpenOrder/
+unreal/Build/Mac/*.PackageVersionCounter
+unreal/DerivedDataCache/
+unreal/Intermediate/
+unreal/Saved/
+unreal/Content/Reservoir/
+unreal/Content/ReservoirData/
+unreal/SourceArt/
+unreal/*.xcworkspace/
+unreal/*.xcodeproj/
+
+unreal-natural/.vs/
+unreal-natural/.idea/
+unreal-natural/.ruff_cache/
+unreal-natural/Binaries/
+unreal-natural/Build/Mac/FileOpenOrder/
+unreal-natural/Build/Mac/*.PackageVersionCounter
+unreal-natural/DerivedDataCache/
+unreal-natural/Intermediate/
+unreal-natural/Saved/
+unreal-natural/Content/Reservoir/
+unreal-natural/Content/ReservoirData/
+unreal-natural/SourceArt/
+unreal-natural/*.xcworkspace/
+unreal-natural/*.xcodeproj/

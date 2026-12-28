@@ -1,0 +1,16 @@
+float grit = Texture2DSample(Grain, GrainSampler, UvA*2.47).r;
+float streak = Texture2DSample(Grain, GrainSampler, UvB*float2(3.41,.41)).r;
+float flake = Texture2DSample(Grain, GrainSampler, UvA*8.61+float2(.71,.92)).r;
+float3 rust = Texture2DSample(Oxide, OxideSampler, UvA*.916).rgb;
+float3 dust = Texture2DSample(Dust, DustSampler, UvA*1.27).rgb;
+float lip = smoothstep(.43,.98,VertexTint.r);
+float cavity = saturate(1.-VertexTint.g);
+float exposed = saturate((.49-flake)*3.72+.49*lip)*(.24+.76*lip);
+float chips = saturate((grit-.63)*3.1+.49*cavity+.64*lip+.41*(streak-.47));
+float silt = saturate((.84-UvB.y)*.58+.73*cavity+.42*(streak-.57))*.32;
+float metal = saturate(Coating.x+exposed*.58);
+hue = InkColor.rgb * (.792+.17*grit+.219*streak);
+hue = lerp(hue, rust*float3(.72,.58,.41), chips*.58);
+hue = lerp(hue, float3(.28,.263,.223), exposed*.78);
+hue = lerp(hue,dust*.69,silt) * (1.-.65*cavity);
+finish = float3(metal*(1.-.76*silt)*(1.-.48*chips),clamp(Coating.y+.12*(grit-.51)+.31*silt-.17*exposed,.182,.95),.48);

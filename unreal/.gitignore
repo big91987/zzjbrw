@@ -1,0 +1,13 @@
+/.vs/
+/.idea/
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Content/Reservoir/
+/Content/ReservoirData/
+/SourceArt/
+*.xcworkspace/
+*.xcodeproj/
+__pycache__/
+*.pyc

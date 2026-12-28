@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>红狼历险记 · 荒原实机巡览</title>
+<style>
+:root{--paper:#f4efe3;--muted:#b0b5ad;--gold:#f5bd65;--line:#373c39;--red:#d75436}
+*{box-sizing:border-box}
+body{margin:0;background:#121615;color:var(--paper);font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(95%,1780px);margin:auto;padding:clamp(12px,2.4vw,42px) 0 24px}
+header,footer,.brand,.controls,nav,.caption{display:flex;align-items:center}
+header,footer,.caption{justify-content:space-between;gap:18px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;flex-wrap:wrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(20px,1.8vw,29px);letter-spacing:.11em;line-height:1.2}
+.brand small{font-size:13px;color:var(--muted);margin-left:18px;letter-spacing:.23em}
+.brand:before{content:"";width:36px;height:26px;margin:0 18px 0 7px;background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 10px);transform:skew(-22deg)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:transparent;min-height:44px}
+button:hover,button:focus-visible{background:#303630}
+button:focus-visible,img:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+nav{gap:3px}
+nav button{padding:8px 1.6em;letter-spacing:.12em;font-size:15px;font-weight:550;color:var(--muted)}
+nav button[aria-current=true]{box-shadow:inset 0 -2px var(--gold);color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,21vw,325px);gap:clamp(18px,2.4vw,42px);padding:clamp(16px,2vw,36px) 0}
+[hidden]{display:none!important}
+figure img{display:block;width:100%;height:auto;max-height:calc(100svh - 270px);min-height:260px;object-fit:contain;background:#090c0b;aspect-ratio:16 / 9;cursor:zoom-in}
+figure img.expanded{position:fixed;inset:0;z-index:2;max-height:100%;height:100%;min-height:0;background:#080908fa;cursor:zoom-out;outline:0}
+figcaption{padding:20px 0 0}
+h2{font-size:clamp(23px,2vw,34px);letter-spacing:.05em;line-height:1.3;font-weight:650}
+p{color:#ced1c8;font-size:clamp(15px,1.03vw,18px);margin-top:10px;text-wrap:pretty}
+kbd{color:var(--gold);font:600 .95em system-ui;white-space:nowrap}
+aside{display:flex;flex-direction:column;min-width:0}
+#section{display:flex;justify-content:space-between;align-items:center;color:var(--muted);padding-bottom:12px;font-size:14px;letter-spacing:.14em}
+#section span{font:15px ui-monospace,monospace;letter-spacing:0;color:var(--gold)}
+#stops{border-bottom:1px solid var(--line)}
+#stops button{width:100%;display:flex;align-items:center;gap:14px;padding:clamp(13px,1.35vw,24px) 10px;border-top:1px solid var(--line);text-align:left;font-size:clamp(15px,1.06vw,18px)}
+#stops b{font:14px ui-monospace,monospace;color:var(--muted)}
+#stops button[aria-current=true]{color:var(--gold);background:linear-gradient(90deg,#413423,#27271f);box-shadow:inset 3px 0 var(--gold)}
+#stops button[aria-current=true] b{color:var(--gold)}
+#stops button[aria-current=true]:after{content:"›";font-size:23px;margin-left:auto;line-height:1}
+.controls{gap:9px;margin-top:16px}
+.controls button{border:1px solid #575f58;padding:7px 12px;flex:1;font-size:15px}
+.controls button:last-child{background:var(--gold);color:#1a1711;border-color:var(--gold);font-weight:650}
+.controls button:last-child:hover{background:#ffd284}
+footer{border-top:1px solid var(--line);padding-top:17px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+footer em{font-style:normal;color:var(--paper)}
+#progress{display:flex;gap:4px;margin:25px 0 0}
+#progress i{flex:1;height:3px;background:#434843}
+#progress .past{background:#a78d63}
+#progress .current{background:var(--gold);transform:scaleY(2)}
+@media(max-width:980px){
+  main{width:min(94%,860px)}
+  header{gap:11px;padding-bottom:7px}
+  nav{width:100%}nav button{flex:1;padding:8px 4px}
+  .layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  figure img{min-height:0;max-height:none}
+  #stops{display:flex;flex-wrap:wrap;gap:6px;border:0}
+  #stops button{width:auto;font-size:14px;padding:6px 10px;border:1px solid var(--line);gap:7px}
+  #stops button[aria-current=true]:after{display:none}
+  #stops b{font-size:12px}
+  figcaption{padding-top:14px}
+  footer{gap:5px}#progress{margin-top:17px}
+}
+@media(max-width:400px){.brand small{letter-spacing:.09em;margin-left:9px}.brand:before{width:26px;height:20px;margin-right:11px}nav button{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><h1>红狼历险记</h1><small>荒原实机巡览</small></div>
+<nav aria-label="选择章节"></nav>
+</header>
+<div class="layout">
+<section id="slides" aria-live="polite" aria-label="实景与操作">
+<figure data-area="上路">
+<img data-shot="first_drive" alt="红狼战车停在松树下，对岸是冷却塔与烟囱">
+<figcaption><h2>绿洲水库</h2><p>移动鼠标转镜，按住 <kbd>W</kbd> 朝视线前方开。按 <kbd>N</kbd> 打开公路图，选拉多镇，按回车标记。按住 <kbd>C</kbd> 让镜头回到车尾。</p></figcaption>
+</figure>
+<figure data-area="上路">
+<img data-shot="pasture_treads" alt="两条履带印穿过草地，伸向战车后方">
+<figcaption><h2>车辙</h2><p>驶过松林外的草坡，按住 <kbd>X</kbd> 回头看。压倒的草叶会慢慢弹起，泥地上的印子留得更久。</p></figcaption>
+</figure>
+<figure data-area="上路">
+<img data-shot="lake_eye" alt="贴着水面看北岸机房、烟囱和断桥的倒影">
+<figcaption><h2>水面视角</h2><p>把战车停在岸上，向水库深处游。按 <kbd>V</kbd> 把视线降到水面，再向北看。倒影会随波峰断开，近岸还能看到水底的砂石。</p></figcaption>
+</figure>
+<figure data-area="上路">
+<img data-shot="lake_chrome" alt="停在湖边的邮运摩托，能看到油箱、皮座和背包">
+<figcaption><h2>邮运摩托</h2><p>在拉多镇找到摩托，靠近按 <kbd>E</kbd> 骑上去。<kbd>W</kbd> 巡航，按住 <kbd>Shift</kbd> 加速，<kbd>A / D</kbd> 压弯，<kbd>V</kbd> 切到车把视角。停稳再按 <kbd>F</kbd> 下车。</p></figcaption>
+</figure>
+<figure data-area="上路">
+<img data-shot="handlebars" alt="从车把后面望向湖岸，两面圆镜里映出车后的道路">
+<figcaption><h2>车把上的仪表</h2><p>骑车按 <kbd>V</kbd>，转过弯后看看两块后视镜。指针跟着车速转，按住 <kbd>X</kbd> 可以回头确认来路。</p></figcaption>
+</figure>
+<figure data-area="上路">
+<img data-shot="collimator_rail_p" alt="透过圆形枪镜看向水库，镜内有一枚青色瞄点">
+<figcaption><h2>第一人称瞄具</h2><p>空手时按住右键观察。按 <kbd>Z</kbd> 或 <kbd>G</kbd> 拔枪，<kbd>V</kbd> 切换视角，按住右键瞄准。瞄点随枪镜离开视线。按 <kbd>Esc</kbd> 可单独调节瞄准灵敏度。</p></figcaption>
+</figure>
+<figure data-area="沿线">
+<img data-shot="inspect_dispatch" alt="拉多公会把六张侦察照用线连到西陆公路勘测图上">
+<figcaption><h2>公会侦察照</h2><p>在拉多镇的猎人公会绕过长桌，靠近墙上的勘测图按 <kbd>E</kbd>。用方向键选照片，按回车把拍摄地标在公路图上。</p></figcaption>
+</figure>
+<figure data-area="沿线">
+<img data-shot="evidence_lado" alt="拉多镇街边的木楼、雨棚和二楼长廊">
+<figcaption><h2>拉多镇</h2><p>下车走一趟主街。找旅馆看长廊，找修理厂看举升机。进门后靠近柜台，按 <kbd>E</kbd> 和店员打交道。</p></figcaption>
+</figure>
+<figure data-area="沿线">
+<img data-shot="evidence_mine" alt="南井深处的电机车停在轨道旁，检修灯照着车头">
+<figcaption><h2>南井</h2><p>站进升降笼，按 <kbd>E</kbd> 下井。沿铁轨走到救护站，在电池架边接通备用电源，再听听通风机的动静。</p></figcaption>
+</figure>
+<figure data-area="沿线">
+<img data-shot="evidence_bobu" alt="波布镇集市外的双层拱廊、棕榈和藤筐">
+<figcaption><h2>波布镇</h2><p>穿过东山口，顺着水渠找集市。沿拱廊上楼，可以用望远镜把远处的地标标到地图上。</p></figcaption>
+</figure>
+<figure data-area="沿线">
+<img data-shot="evidence_airfield" alt="红色岩壁间留着折断的客机机身和发动机">
+<figcaption><h2>折岩迫降场</h2><p>从波布东门出发，越过双油罐往岩壁走。停好战车，用第一人称绕到断裂的机身边看看。</p></figcaption>
+</figure>
+<figure data-area="沿线">
+<img data-shot="evidence_solar" alt="沙丘里的定日镜围着一座高塔">
+<figcaption><h2>赤沙镜场</h2><p>从盐滩沿车辙向东南找白塔。绕到西侧进门，在二楼合上总闸。晴天再回到窗前，看镜架转向太阳。</p></figcaption>
+</figure>
+<figure data-area="生活">
+<img data-shot="clock_room" alt="钟楼机房里两只大齿轮咬合，摆锤在中央往复摆动">
+<figcaption><h2>钟楼机房</h2><p>在拉多公会穿过拱门，沿右侧楼梯上楼。绕到摆钟后方，抓住绳环按 <kbd>E</kbd> 敲钟。按 <kbd>T</kbd> 开启昼夜流转，整点也能听见钟声。</p></figcaption>
+</figure>
+<figure data-area="生活">
+<img data-shot="white_heat" alt="红热的浇包向前倾倒，铁水落进护栏后的模具">
+<figcaption><h2>炉前</h2><p>从武器工坊走进铸造间，在控制台按 <kbd>E</kbd>。等铁水入模、蒸汽散尽，再取走装甲片。随身带的精矿可以抵付工钱。</p></figcaption>
+</figure>
+<figure data-area="生活">
+<img data-shot="loaves" alt="拉多镇北巷的面包房。火光照着双炉、铜秤和柜台上的面包">
+<figcaption><h2>北巷面包房</h2><p>从拉多北门向西拐，找两支烟囱。柳婶给过路人留了一份早餐。受伤时能在柜台补满生命，再看看那张当包装纸的旧电影票。</p></figcaption>
+</figure>
+<figure data-area="生活">
+<img data-shot="jets" alt="西坡果园的旋转喷头把水洒向苹果树">
+<figcaption><h2>西坡果园</h2><p>从拉多镇向西，沿石阶上三层梯田。旧罐车旁有只阀门，按 <kbd>E</kbd> 喷灌。关水之后，地上的湿痕还会留一会儿。</p></figcaption>
+</figure>
+<figure data-area="生活">
+<img data-shot="oyster" alt="旧城生蚝吧，弧形的骨架悬在木质吧台上">
+<figcaption><h2>生蚝吧</h2><p>从灰港照相馆门口沿拱廊走到底。穿过吊灯，绕开倒下的圆凳，抬头看看吧台上方还挂着什么。</p></figcaption>
+</figure>
+<figure data-area="生活">
+<img data-shot="crosslight" alt="水库月色下，航标塔的两束光穿过薄雾">
+<figcaption><h2>航标塔</h2><p>北岸恢复供电后，沿取水管走到湖心，在灯室合上开关。夜里回到岸上，等一道光扫过断桥。</p></figcaption>
+</figure>
+<figure data-area="战车">
+<img data-shot="hatch" alt="驾驶员爬上炮塔，正从顶舱口进入战车">
+<figcaption><h2>乘降</h2><p>车停稳后按 <kbd>F</kbd> 下车。上车时能看见驾驶员踩上履带护板、抓住扶手翻进舱口。按 <kbd>Shift + F</kbd> 可以加快乘降动作。</p></figcaption>
+</figure>
+<figure data-area="战车">
+<img data-shot="inspect_g125" alt="装备库内检视 125 毫米滑膛炮，底部显示两门炮的性能差异">
+<figcaption><h2>整备</h2><p>按 <kbd>Tab</kbd> 看已有装备。拖动旋转，滚轮看细节，按住右键比较当前主炮。图中的滑膛炮需要先取得，出发时只有 88 毫米主炮。</p></figcaption>
+</figure>
+<figure data-area="战车">
+<img data-shot="finish_dune" alt="调漆间正在试喷赭色和浅黄色相间的沙漠涂装">
+<figcaption><h2>调漆间</h2><p>到拉多镇维修车库二楼，在老巴克的调漆台前按 <kbd>E</kbd>。数字键 <kbd>1 – 6</kbd> 选漆样，按住右键对照原色，满意再按回车。</p></figcaption>
+</figure>
+<figure data-area="战车">
+<img data-shot="detonation" alt="东山口两座哨塔之间，炮弹在巨炮正面炸开">
+<figcaption><h2>东山口</h2><p>留意巨炮的两根炮管，它们会轮流开火。按住右键瞄准，等炮口指示环追上准星，再按左键或 <kbd>J</kbd> 开火。被山石挡住时，先挪动车身。</p></figcaption>
+</figure>
+<figure data-area="战车">
+<img data-shot="breakthrough" alt="从炮镜看见机械沙鲨冲出盐滩，身后扬起沙尘">
+<figcaption><h2>盐滩猎手</h2><p>沙面隆起时，把车头转向侧面。等沙鲨破土，先按住 <kbd>Alt</kbd> 环视，再按 <kbd>W + Shift</kbd> 沿车头方向冲出攻击范围，或借搁浅的油罐车挡住它。</p></figcaption>
+</figure>
+<figure data-area="战车">
+<img data-shot="breach" alt="铁头弹击中两座粮仓间的闸门，火光和碎片从门缝迸出">
+<figcaption><h2>粮仓铁门</h2><p>解决沙鲨后，从灰谷东站沿路向北。将主炮对准两座粮仓间的铁门，等铁头弹装好再开火。普通炮弹只能留下凹痕。</p></figcaption>
+</figure>
+<figure data-area="灰港">
+<img data-shot="skyline_corner" alt="废弃电车轨旁的转角商场，残破的屋顶上还留着摩天轮">
+<figcaption><h2>电车街</h2><p>沿轨道找到转角的玻璃门。进门后从停运的扶梯上楼，能看到悬在中庭的旧飞机。往街口看，等车的长椅还在。</p></figcaption>
+</figure>
+<figure data-area="灰港">
+<img data-shot="golden_hour" alt="晚霞下的摩天轮和被灯串围住的旧商场屋顶">
+<figcaption><h2>屋顶游乐场</h2><p>白天先去北岸恢复供电，黄昏时回到百货商场。从北面救济站旁的铁梯上屋顶，沿灯串找候车亭。</p></figcaption>
+</figure>
+<figure data-area="灰港">
+<img data-shot="guest_book" alt="海景饭店前台，台灯照着摊开的簿子、钢笔和柜台铃">
+<figcaption><h2>海景饭店</h2><p>穿过旋转门，走到唯一还亮着的台灯旁。按 <kbd>E</kbd> 翻开夜班交接簿，看看北岸客车到站那晚的记录。</p></figcaption>
+</figure>
+<figure data-area="灰港">
+<img data-shot="night_register" alt="七月六日的夜班交接簿摊开在第七页">
+<figcaption><h2>七月六日</h2><p>夜班记下了三十七名乘客、没来得及吃的面，还有一架借出去的望远镜。按 <kbd>E</kbd> 放回簿子，沿柜台后的楼梯上三楼。</p></figcaption>
+</figure>
+<figure data-area="灰港">
+<img data-shot="hotel_bus" alt="从海景房的双筒望远镜看见一辆红白客车">
+<figcaption><h2>北岸末班车</h2><p>在朝海的窗口按 <kbd>E</kbd> 使用双筒镜。按 <kbd>2</kbd> 找客车，回车标记车门。司机留在车上的路单，能和北岸录音机旁的月票对上。</p></figcaption>
+</figure>
+<figure data-area="灰港">
+<img data-shot="shop_print" alt="照相馆的橱窗挂着戴护目镜的驾驶员肖像">
+<figcaption><h2>旧照相馆</h2><p>在布景前坐下，用 <kbd>A / D</kbd> 调整姿势。回车拍照，显影后按 <kbd>R</kbd> 重拍或回车留下。走出前门，回头看橱窗。</p></figcaption>
+</figure>
+<figure data-area="西海">
+<img data-shot="evidence_petrel" alt="海燕号勘测潜艇搁浅在玄武岩海湾">
+<figcaption><h2>黑石湾</h2><p>从北岸电厂沿干河道往西开。下水游向海燕号，找到朝岸的黄梯，按 <kbd>E</kbd> 攀上甲板。舱里留着一具潜望镜。</p></figcaption>
+</figure>
+<figure data-area="西海">
+<img data-shot="rung_pause" alt="雨中，驾驶员攀着灰港排水泵旁的铁梯">
+<figcaption><h2>雨中登梯</h2><p>游到灰港排水泵下方，对准铁梯按 <kbd>E</kbd>。用 <kbd>W / S</kbd> 上下爬，松开可以停在半途。想回到水里就按空格。</p></figcaption>
+</figure>
+<figure data-area="西海">
+<img data-shot="evidence_ferry" alt="夕阳映在西岬渡口的客轮和海面上">
+<figcaption><h2>西岬渡口</h2><p>从旧城沿电车轨道走进海岬隧道，顺着栈桥下到水边。傍晚朝西望，船烟囱后面就是落日。</p></figcaption>
+</figure>
+<figure data-area="西海">
+<img data-shot="embarkation" alt="两盏暖灯照亮从岸边通往船舱的活动跳板">
+<figcaption><h2>登船</h2><p>踩上两盏灯之间的跳板，留意脚下的滚轮怎样跟着船身起伏。穿过客舱，从外廊上驾驶台，按 <kbd>E</kbd> 拉响值班钟。</p></figcaption>
+</figure>
+<figure data-area="西海">
+<img data-shot="cross_sea" alt="一条长长的金色反光从海平线延伸到浮标旁">
+<figcaption><h2>落日航道</h2><p>按 <kbd>2</kbd> 推进时间，把视线放低到浪峰附近。试试按 <kbd>1</kbd> 换天气，看雨打在海面时反光怎样散开。</p></figcaption>
+</figure>
+<figure data-area="西海">
+<img data-shot="channel_flash" alt="夜里的红色航标灯和浪间被照亮的一段水面">
+<figcaption><h2>听潮台</h2><p>在断潮港北侧找海上的接收天线。爬上平台合上航道灯电闸，入夜后再看一眼浮标和船身。</p></figcaption>
+</figure>
+</section>
+<aside aria-label="当前章节">
+<div id="section">本章实景<span id="number"></span></div>
+<div id="stops"></div>
+<div class="controls"><button id="previous">← 上一张</button><button id="next">下一张 →</button></div>
+<div id="progress" aria-hidden="true"></div>
+</aside>
+</div>
+<footer><span><em>Godot 4.7.2</em>　·　Metal 离屏实拍　·　含玩家视角与取景镜头</span><span>左右键翻页　·　点图片放大　·　Esc 还原</span></footer>
+</main>
+<script>
+const slides = [...document.querySelectorAll("figure")];
+const groups = [...new Set(slides.map(s => s.dataset.area))];
+const number = document.querySelector("#number");
+const stops = document.querySelector("#stops");
+const progress = document.querySelector("#progress");
+const nav = document.querySelector("nav");
+const pad = n => String(n).padStart(2,"0");
+let current = 0, enlarged = false;
+function item(text, where) {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.onclick = () => show(where);
+  return button;
+}
+groups.forEach(name => nav.append(item(name,slides.findIndex(s => s.dataset.area===name))));
+function zoom(active) {
+  enlarged = active;
+  const img = slides[current].querySelector("img");
+  img.classList.toggle("expanded",active);
+  img.setAttribute("aria-pressed",String(active));
+  if (active) img.focus({preventScroll:true});
+}
+slides.forEach((slide,i) => {
+  const button = item(slide.querySelector("h2").textContent,i);
+  const index = document.createElement("b");
+  index.textContent = pad(i+1);
+  button.prepend(index);
+  stops.append(button);
+  progress.append(document.createElement("i"));
+  const img = slide.querySelector("img");
+  img.tabIndex = 0;
+  img.setAttribute("role","button");
+  img.setAttribute("aria-label","放大或还原　"+img.alt);
+  img.setAttribute("aria-pressed","false");
+  img.onclick = () => zoom(!enlarged);
+  img.onkeydown = event => {
+    if (event.key==="Enter" || event.key===" ") { event.preventDefault(); img.click(); }
+  };
+});
+function show(index) {
+  const full = enlarged;
+  const focusImage = document.activeElement===slides[current].querySelector("img");
+  const focusStop = stops.contains(document.activeElement);
+  if(full) zoom(false);
+  current = (index+slides.length)%slides.length;
+  const area = slides[current].dataset.area;
+  groups.forEach((group,i) => nav.children[i].setAttribute("aria-current",String(group===area)));
+  slides.forEach((slide,i) => {
+    slide.hidden = i!==current;
+    stops.children[i].hidden = slide.dataset.area!==area;
+    stops.children[i].setAttribute("aria-current",String(i===current));
+    progress.children[i].className = i===current?"current":i<current?"past":"";
+  });
+  number.textContent = pad(current+1)+" / "+pad(slides.length);
+  if (full) zoom(true);
+  else if (focusImage) slides[current].querySelector("img").focus({preventScroll:true});
+  else if (focusStop) stops.children[current].focus({preventScroll:true});
+}
+document.querySelector("#previous").onclick = () => show(current-1);
+document.querySelector("#next").onclick = () => show(current+1);
+document.addEventListener("keydown",event => {
+  if(event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key==="Escape" && enlarged) zoom(false);
+  else if (event.key==="ArrowRight") show(current+1);
+  else if (event.key==="ArrowLeft") show(current-1);
+  else if (event.key==="Tab" && enlarged) zoom(false);
+});
+show(0);
+</script>
+</body>
+</html>

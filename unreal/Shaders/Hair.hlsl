@@ -1,0 +1,11 @@
+float angle = UvA.x*6.2831853;
+float strand = sin(7.*angle+UvA.y*3.)+.58*sin(13.*angle-UvA.y*6.);
+float taper = abs(UvA.y-.546-.13*cos(angle));
+float width = .27*(1.-smoothstep(.02,.218,taper));
+float aa = clamp(fwidth(angle)*.83,.025,.61);
+float sheen = (1.-smoothstep(width-aa,width+aa,abs(sin(2.*angle-.47*UvA.y)))) * smoothstep(.0,.1,width);
+float rim = 1.-smoothstep(.05,.21,abs(sin(angle*2.5+.69*UvA.y)));
+hue = VertexTint.rgb*float3(.714,.84,.827)*(.938+.069*strand);
+hue *= (1.-.21*rim*smoothstep(.14,.73,UvA.y))*lerp(.75,1.,smoothstep(.0,.61,UvA.y));
+hue += float3(.051,.004,.001)*sheen+float3(.004,.00041,.00023);
+finish = float3(.0,.58-.245*sheen,.315+.172*sheen);

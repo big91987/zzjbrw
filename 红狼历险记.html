@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>重装机兵外传 · 红狼历险记</title>
+<style>
+html,body{margin:0;height:100%;background:#0c0a0e;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6a6258;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+#wrap{position:relative;background:#000;box-shadow:0 0 0 2px #2a2228,0 0 0 6px #141016,0 0 70px rgba(200,40,30,.2)}
+#scr{width:100%;height:100%;display:block;image-rendering:pixelated}
+#crt{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.15) 3px),
+  radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.36) 100%)}
+#crt.off{display:none}
+#hint{font-size:12px;margin-top:12px;letter-spacing:.08em;text-align:center;padding:0 10px;line-height:1.7}
+#hint span{display:inline-block;white-space:nowrap;margin:0 .9em}
+#pad{display:none;width:100%;max-width:520px;justify-content:space-between;align-items:center;padding:12px 20px;box-sizing:border-box}
+body.touch #pad{display:flex}
+body.touch #hint{display:none}
+.dp{position:relative;width:138px;height:138px}
+.ab{position:relative;width:150px;height:110px}
+#pad b{position:absolute;display:flex;align-items:center;justify-content:center;background:#221c22;border:2px solid #4a3c40;
+  color:#c8b8a8;font-size:18px;font-weight:600}
+#pad b:active{background:#5a2424}
+.dp b{width:46px;height:46px;border-radius:10px}
+.ab b{width:62px;height:62px;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="scr"></canvas><div id="crt"></div></div>
+<div id="hint"><span>方向键 / WASD 移动</span><span>Z / 回车 确认</span><span>X / Esc 菜单 · 取消</span><span>M 静音</span><span>C 扫描线</span></div>
+<div id="pad">
+  <div class="dp">
+    <b data-k="up" style="left:46px;top:0">▲</b><b data-k="left" style="left:0;top:46px">◀</b>
+    <b data-k="right" style="left:92px;top:46px">▶</b><b data-k="down" style="left:46px;top:92px">▼</b>
+  </div>
+  <div class="ab"><b data-k="b" style="left:0;top:44px">B</b><b data-k="a" style="left:84px;top:6px">A</b></div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+ *  重装机兵外传 · 红狼历险记  —— 单文件引擎
+ *  01 核心：画布 / 输入 / 协程式 UI / 渲染基元
+ * ===================================================================== */
+const W = 320, H = 240;
+const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Micro Hei",sans-serif';
+const cv = document.getElementById('scr'), cx = cv.getContext('2d');
+let K = 2, FR = 0;
+const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if (isTouch) document.body.classList.add('touch');
+
+function fit() {
+  const dpr = window.devicePixelRatio || 1;
+  const aw = window.innerWidth - 12;
+  let ah = window.innerHeight - (isTouch ? 190 : 52);
+  if (ah < 180) ah = window.innerHeight - 8;
+  const s = Math.max(0.5, Math.min(aw / W, ah / H) * dpr);   // 理想放大倍数（设备像素）
+  K = Math.max(2, Math.floor(s));                            // 够大时取整数倍，像素锐利
+  const css = Math.min(s, K) / dpr;                          // 窗口太小时：仍按 2 倍渲染，再平滑缩小
+  cv.width = W * K; cv.height = H * K;
+  cv.style.imageRendering = s < K ? 'auto' : 'pixelated';
+  const wr = document.getElementById('wrap');
+  wr.style.width = (W * css) + 'px'; wr.style.height = (H * css) + 'px';
+  cx.imageSmoothingEnabled = false;
+}
+window.addEventListener('resize', fit);
+
+/* ---------- 工具 ---------- */
+function mulberry(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rnd = Math.random;
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = a => a[Math.floor(rnd() * a.length)];
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function hash2(x, y) {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/* ---------- 输入 ---------- */
+const In = {
+  down: {}, hit: {}, hold: {},
+  press(k) { if (!this.down[k]) { this.down[k] = true; this.hit[k] = true; this.hold[k] = 0; } },
+  release(k) { this.down[k] = false; },
+  tick() { for (const k of ['up', 'down', 'left', 'right']) this.hold[k] = this.down[k] ? (this.hold[k] || 0) + 1 : 0; },
+  rep(k) { return !!this.hit[k] || (this.hold[k] > 18 && this.hold[k] % 5 === 0); },
+  end() { this.hit = {}; }
+};
+const KEYS = {
+  ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  KeyZ: 'a', Enter: 'a', Space: 'a', KeyJ: 'a', KeyX: 'b', Escape: 'b', KeyK: 'b', Backspace: 'b'
+};
+addEventListener('keydown', e => {
+  const k = KEYS[e.code]; Snd.init();
+  if (k) { In.press(k); e.preventDefault(); }
+  else if (e.code === 'KeyM') Snd.toggle();
+  else if (e.code === 'KeyC') document.getElementById('crt').classList.toggle('off');
+});
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) In.release(k); });
+addEventListener('blur', () => { In.down = {}; });
+document.querySelectorAll('#pad b').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); Snd.init(); In.press(k); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => In.release(k));
+});
+cv.addEventListener('pointerdown', () => { Snd.init(); if (isTouch) { In.press('a'); setTimeout(() => In.release('a'), 60); } });
+
+/* ---------- 渲染基元（逻辑坐标 320x240，按 K 倍放大，文字高清） ---------- */
+const CW = {};
+function chW(ch, size) {
+  let w = CW[ch];
+  if (w === undefined) { cx.font = `500 48px ${FONT}`; w = CW[ch] = cx.measureText(ch).width / 48; }
+  return w * size;
+}
+const R = {
+  ox: 0, oy: 0,
+  rect(x, y, w, h, c) { cx.fillStyle = c; cx.fillRect(Math.round(x + R.ox) * K, Math.round(y + R.oy) * K, Math.round(w) * K, Math.round(h) * K); },
+  spr(im, x, y, flip, sc, alpha) {
+    sc = sc || 1;
+    const w = im.width * sc * K, h = im.height * sc * K, X = Math.round(x + R.ox) * K, Y = Math.round(y + R.oy) * K;
+    if (alpha !== undefined && alpha !== 1) cx.globalAlpha = clamp(alpha, 0, 1);
+    if (flip) { cx.save(); cx.translate(X + w, Y); cx.scale(-1, 1); cx.drawImage(im, 0, 0, w, h); cx.restore(); }
+    else cx.drawImage(im, X, Y, w, h);
+    cx.globalAlpha = 1;
+  },
+  text(s, x, y, c, o) {
+    o = o || {};
+    const sz = o.size || 12;
+    cx.font = `${o.bold ? 'bold' : '500'} ${sz * K}px ${FONT}`;
+    cx.textBaseline = 'top'; cx.textAlign = o.align || 'left';
+    const X = Math.round(x + R.ox) * K, Y = Math.round(y + R.oy) * K;
+    if (o.alpha !== undefined) cx.globalAlpha = clamp(o.alpha, 0, 1);
+    if (o.stroke) { cx.lineWidth = K * (o.sw || 2); cx.strokeStyle = o.stroke; cx.lineJoin = 'round'; cx.strokeText(s, X, Y); }
+    if (o.sh) { cx.fillStyle = o.sh; cx.fillText(s, X + K, Y + K); }
+    cx.fillStyle = c || '#fff'; cx.fillText(s, X, Y);
+    cx.globalAlpha = 1;
+  },
+  tw(s, size) { let w = 0; for (const ch of s) w += chW(ch, size || 12); return w; },
+  win(x, y, w, h) {
+    R.rect(x, y, w, h, '#000');
+    R.rect(x + 4, y + 2, w - 8, 2, '#fff'); R.rect(x + 4, y + h - 4, w - 8, 2, '#fff');
+    R.rect(x + 2, y + 4, 2, h - 8, '#fff'); R.rect(x + w - 4, y + 4, 2, h - 8, '#fff');
+    R.rect(x + 3, y + 3, 1, 1, '#fff'); R.rect(x + w - 4, y + 3, 1, 1, '#fff');
+    R.rect(x + 3, y + h - 4, 1, 1, '#fff'); R.rect(x + w - 4, y + h - 4, 1, 1, '#fff');
+  }
+};
+function wrapText(s, maxW, size) {
+  const out = [];
+  for (const para of String(s).split('\n')) {
+    let line = '', w = 0;
+    for (const ch of para) {
+      const c = chW(ch, size || 12);
+      if (w + c > maxW && !'，。！？、」…—）'.includes(ch)) { out.push(line); line = ''; w = 0; }
+      line += ch; w += c;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/* ---------- 主循环 / 场景 / 协程 ---------- */
+let scene = null, busy = 0;
+const ui = [], timers = [];
+const FX = { fade: 0, flash: 0, shake: 0 };
+const Blank = { update() { }, draw() { } };
+
+function wait(n) { return new Promise(r => timers.push({ n, r })); }
+function run(fn) { busy++; return Promise.resolve().then(fn).catch(e => console.error(e)).finally(() => { busy--; }); }
+async function fadeOut(n) { n = n || 12; for (let i = 1; i <= n; i++) { FX.fade = i / n; await wait(1); } }
+async function fadeIn(n) { n = n || 12; for (let i = n - 1; i >= 0; i--) { FX.fade = i / n; await wait(1); } }
+
+function step() {
+  FR++; In.tick();
+  for (let i = timers.length - 1; i >= 0; i--) { const t = timers[i]; if (--t.n <= 0) { timers.splice(i, 1); t.r(); } }
+  if (ui.length) ui[ui.length - 1].update();
+  else if (scene && !busy) scene.update();
+  if (scene && scene.tick) scene.tick();
+  if (FX.shake > 0) FX.shake--;
+  if (FX.flash > 0) FX.flash--;
+  In.end();
+}
+function render() {
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height);
+  R.ox = R.oy = 0;
+  if (FX.shake > 0) { R.ox = ri(-2, 2); R.oy = ri(-2, 2); }
+  if (scene) scene.draw();
+  R.ox = R.oy = 0;
+  for (const w of ui) w.draw();
+  if (FX.flash > 0) { cx.globalAlpha = Math.min(1, FX.flash / 5); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.globalAlpha = 1; }
+  if (FX.fade > 0) { cx.globalAlpha = FX.fade; cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); cx.globalAlpha = 1; }
+}
+let lastT = 0, acc = 0;
+function loop(t) {
+  const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t; acc += dt;
+  render();                                             // 先画再算：协程在上一帧末尾打开的窗口，这一帧就能看到，不会闪
+  let n = 0;
+  while (acc >= 1 / 60 && n < 4) { step(); acc -= 1 / 60; n++; }
+  if (n >= 4) acc = 0;
+  requestAnimationFrame(loop);
+}
+
+/* ---------- UI 部件（全部返回 Promise，可在剧情脚本里 await） ---------- */
+function closeW(w) { const i = ui.indexOf(w); if (i >= 0) ui.splice(i, 1); }
+function panel(draw) { const w = { update() { }, draw }; ui.push(w); return { close() { closeW(w); } }; }
+function waitKey() {
+  return new Promise(res => { const w = { update() { if (In.hit.a || In.hit.b) { closeW(w); res(); } }, draw() { } }; ui.push(w); });
+}
+function drawLines(lines, n) {
+  R.win(8, 168, 304, 66);
+  let left = n;
+  lines.forEach((l, i) => { if (left > 0) R.text(l.slice(0, left), 18, 177 + i * 18); left -= l.length; });
+}
+function say(text, name) {
+  if (Array.isArray(text)) return (async () => { for (const t of text) await say(t, name); })();
+  return new Promise(res => {
+    const lines = wrapText(text, 284), per = 3;
+    let page = 0, n = 0, done = false;
+    const cur = () => lines.slice(page * per, page * per + per);
+    const total = () => cur().join('').length;
+    const w = {
+      update() {
+        if (!done) {
+          n++; if (n % 3 === 1) Snd.sfx('blip');
+          if (n >= total() || In.hit.a || In.hit.b) { n = total(); done = true; }
+        } else if (In.hit.a || In.hit.b) {
+          if ((page + 1) * per < lines.length) { page++; n = 0; done = false; }
+          else { closeW(w); res(); }
+        }
+      },
+      draw() {
+        drawLines(cur(), n);
+        if (name) { const nw = R.tw(name) + 20; R.win(12, 150, nw, 22); R.text(name, 22, 155, '#ffd040'); }
+        if (done && (FR >> 4) & 1) R.text('▼', 294, 219, '#fff', { size: 9 });
+      }
+    };
+    ui.push(w);
+  });
+}
+function menu(o) {
+  return new Promise(res => {
+    const items = o.items.map(i => typeof i === 'string' ? { t: i } : i);
+    const cols = o.cols || 1, rows = Math.ceil(items.length / cols), vis = Math.min(rows, o.rows || rows), lh = o.lh || 16;
+    const cw = (o.w - 20) / cols, h = o.h || (vis * lh + 16 + (o.title ? 18 : 0));
+    let sel = clamp(o.sel || 0, 0, items.length - 1), top = 0;
+    const fix = () => { const r = Math.floor(sel / cols); if (r < top) top = r; if (r >= top + vis) top = r - vis + 1; };
+    fix();
+    const w = {
+      update() {
+        let s = sel;
+        if (In.rep('up')) s -= cols; if (In.rep('down')) s += cols;
+        if (cols > 1) { if (In.rep('left')) s -= 1; if (In.rep('right')) s += 1; }
+        if (s !== sel) {
+          if (s < 0) s = items.length - 1; if (s >= items.length) s = 0;
+          sel = s; fix(); Snd.sfx('cur'); if (o.onSel) o.onSel(sel);
+        }
+        if (In.hit.a) { if (items[sel].dis) Snd.sfx('no'); else { Snd.sfx('ok'); closeW(w); res(sel); } }
+        else if (In.hit.b && o.cancel !== false) { Snd.sfx('cancel'); closeW(w); res(-1); }
+      },
+      draw() {
+        R.win(o.x, o.y, o.w, h);
+        let y0 = o.y + 9;
+        if (o.title) { R.text(o.title, o.x + 12, y0, '#ffd040'); y0 += 18; }
+        for (let r = 0; r < vis; r++) for (let c = 0; c < cols; c++) {
+          const i = (top + r) * cols + c; if (i >= items.length) continue;
+          const it = items[i], x = o.x + 22 + c * cw, y = y0 + r * lh, col = it.dis ? '#777' : (it.c || '#fff');
+          R.text(it.t, x, y, col);
+          if (it.r) R.text(it.r, o.x + o.w - 12, y, it.dis ? '#777' : '#ffd040', { align: 'right' });
+          if (i === sel && ((FR >> 3) & 3) !== 3) R.text('▶', x - 12, y + 1, '#fff', { size: 9 });
+        }
+        if (top > 0) R.text('▲', o.x + o.w - 16, o.y + 4, '#fff', { size: 7 });
+        if (top + vis < rows) R.text('▼', o.x + o.w - 16, o.y + h - 12, '#fff', { size: 7 });
+      }
+    };
+    w.items = items; w.pick = i => { closeW(w); res(i); };   // 供自动测试脚本直接选择
+    ui.push(w); if (o.onSel) o.onSel(sel);
+  });
+}
+async function ask(text, opts, name) {
+  opts = opts || ['是', '否'];
+  const lines = wrapText(text, 284).slice(0, 3);
+  const pn = panel(() => {
+    drawLines(lines, 999);
+    if (name) { const nw = R.tw(name) + 20; R.win(12, 150, nw, 22); R.text(name, 22, 155, '#ffd040'); }
+  });
+  const w = Math.max(...opts.map(o => R.tw(o))) + 40;
+  const i = await menu({ x: 312 - w, y: 164 - opts.length * 16 - 16, w, items: opts });
+  pn.close();
+  return i;
+}
+/* 黑底字幕 */
+function crawl(pages, o) {
+  o = o || {};
+  return new Promise(res => {
+    let p = 0, n = 0;
+    const w = {
+      update() {
+        n++;
+        if (In.hit.a || In.hit.b) {
+          const len = pages[p].length;
+          if (n < len * 3) n = len * 3;
+          else if (p + 1 < pages.length) { p++; n = 0; }
+          else { closeW(w); res(); }
+        }
+      },
+      draw() {
+        const ls = pages[p].split('\n'), y0 = 120 - ls.length * 11;
+        let left = Math.floor(n / 3);
+        ls.forEach((l, i) => {
+          if (left > 0) R.text(l.slice(0, left), 160 - R.tw(l, o.size || 12) / 2, y0 + i * 22, o.color || '#e8e0d0', { size: o.size || 12 });
+          left -= l.length;
+        });
+        if (n > pages[p].length * 3 + 20 && (FR >> 4) & 1) R.text('▼', 156, 214, '#888', { size: 9 });
+      }
+    };
+    ui.push(w);
+  });
+}
+/* =====================================================================
+ *  02 音频：WebAudio 合成的 2A03 风格芯片音乐 + 音效（无任何外部素材）
+ * ===================================================================== */
+const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+function parseSeq(s) {
+  const out = []; let len = 2;
+  for (const tk of s.trim().split(/\s+/)) {
+    const [a, b] = tk.split(':'); if (b) len = +b;
+    if (a === '-') out.push({ len });
+    else if (a === 'k' || a === 's' || a === 'h') out.push({ len, dr: a });
+    else {
+      const m = /^([a-g])(#?)(\d)$/.exec(a);
+      if (!m) { console.error('bad note', tk); out.push({ len }); continue; }
+      const midi = 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] ? 1 : 0);
+      out.push({ len, f: 440 * Math.pow(2, (midi - 69) / 12) });
+    }
+  }
+  return out;
+}
+const rep = (s, n) => (s + ' ').repeat(n);
+const arp = (a, b, c) => `${a}:2 ${b}:2 ${c}:2 ${b}:2 `;
+const SONGS = {
+  /* 标题：荒野与落日 —— Em C D Em / Em C D B */
+  title: {
+    bpm: 100, ch: [
+      { w: 'p25', v: .10, s: 'e4:4 g4:2 b4:2 e5:6 d5:2  c5:4 b4:2 c5:2 e5:8  d5:4 f#5:2 a5:2 f#5:6 e5:2  b4:4 e5:8 -:4 ' +
+          'e5:2 g5:2 b5:4 a5:2 g5:2 e5:4  g5:6 e5:2 c5:4 e5:4  a5:6 f#5:2 d5:4 f#5:4  f#5:4 d#5:4 b4:8' },
+      { w: 'p12', v: .045, s: rep(arp('e3', 'b3', 'e4') + arp('g3', 'b3', 'e4'), 1) + arp('c3', 'g3', 'c4') + arp('e3', 'g3', 'c4') +
+          arp('d3', 'a3', 'd4') + arp('f#3', 'a3', 'd4') + arp('e3', 'b3', 'e4') + arp('g3', 'b3', 'e4') +
+          arp('e3', 'b3', 'e4') + arp('g3', 'b3', 'e4') + arp('c3', 'g3', 'c4') + arp('e3', 'g3', 'c4') +
+          arp('d3', 'a3', 'd4') + arp('f#3', 'a3', 'd4') + arp('b2', 'f#3', 'b3') + arp('d#3', 'f#3', 'b3') },
+      { w: 'triangle', v: .2, s: 'e2:8 e2:4 b1:4 c2:8 c2:4 g2:4 d2:8 d2:4 a2:4 e2:8 e2:4 b1:4 e2:8 e2:4 b1:4 c2:8 c2:4 g2:4 d2:8 d2:4 a2:4 b1:8 b1:4 f#2:4' },
+      { w: 'dr', v: .09, s: rep('k:4 h:4 s:4 h:4', 8) }
+    ]
+  },
+  /* 大地图：履带与引擎 —— Am Am F G / Am Am F-G Am */
+  field: {
+    bpm: 132, ch: [
+      { w: 'p25', v: .10, s: 'a4:2 c5:2 e5:4 d5:2 c5:2 d5:2 e5:2  c5:4 a4:4 g4:2 a4:6  f4:2 a4:2 c5:4 a4:2 c5:2 f5:4  g5:3 f5:1 e5:2 d5:2 b4:4 d5:4 ' +
+          'e5:2 a5:2 g5:2 e5:2 d5:2 e5:2 c5:4  a4:2 c5:2 e5:2 a5:6 g5:2 e5:2  f5:4 c5:2 f5:2 g5:4 d5:2 g5:2  a5:6 e5:2 a4:4 -:4' },
+      { w: 'p12', v: .04, s: rep('-:2 c4:2 -:2 e4:2', 4) + rep('-:2 c4:2 -:2 f4:2', 2) + rep('-:2 b3:2 -:2 d4:2', 2) +
+          rep('-:2 c4:2 -:2 e4:2', 4) + '-:2 c4:2 -:2 f4:2 -:2 b3:2 -:2 d4:2 ' + rep('-:2 c4:2 -:2 e4:2', 2) },
+      { w: 'triangle', v: .22, s: rep('a2:2 a2:2 a3:2 a2:2 a2:2 a2:2 a3:2 g2:2', 2) + 'f2:2 f2:2 f3:2 f2:2 f2:2 f2:2 f3:2 f2:2 g2:2 g2:2 g3:2 g2:2 g2:2 g2:2 g3:2 g2:2 ' +
+          rep('a2:2 a2:2 a3:2 a2:2 a2:2 a2:2 a3:2 g2:2', 2) + 'f2:2 f2:2 f3:2 f2:2 g2:2 g2:2 g3:2 g2:2 a2:2 a2:2 a3:2 a2:2 a2:2 e2:2 g2:2 g#2:2' },
+      { w: 'dr', v: .10, s: rep('k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:2', 8) }
+    ]
+  },
+  /* 城镇：片刻的安宁 —— C Am F G */
+  town: {
+    bpm: 104, ch: [
+      { w: 'p25', v: .085, s: 'e5:4 g5:2 e5:2 c5:4 d5:2 e5:2  c5:6 a4:2 c5:4 e5:4  f5:4 e5:2 f5:2 a5:4 f5:4  d5:4 e5:2 d5:2 b4:4 g4:4 ' +
+          'e5:2 g5:2 c6:4 b5:2 g5:2 e5:4  a5:6 g5:2 e5:4 c5:4  f5:2 a5:2 c6:4 a5:2 f5:2 a5:4  g5:8 d5:4 b4:4' },
+      { w: 'p12', v: .04, s: rep(rep(arp('c4', 'e4', 'g4'), 2) + rep(arp('a3', 'c4', 'e4'), 2) + rep(arp('f3', 'a3', 'c4'), 2) + rep(arp('g3', 'b3', 'd4'), 2), 2) },
+      { w: 'triangle', v: .2, s: rep('c3:4 g3:4 e3:4 g3:4 a2:4 e3:4 c3:4 e3:4 f2:4 c3:4 a2:4 c3:4 g2:4 d3:4 b2:4 d3:4', 2) },
+      { w: 'dr', v: .07, s: rep('k:4 h:2 h:2 s:4 h:2 h:2', 8) }
+    ]
+  },
+  /* 战斗 —— Em Em C D / Em Em C B */
+  battle: {
+    bpm: 168, ch: [
+      { w: 'p25', v: .10, s: 'e5:2 e5:1 e5:1 g5:2 e5:2 b4:2 d5:2 e5:4  e5:2 e5:1 e5:1 g5:2 a5:2 b5:4 a5:2 g5:2 ' +
+          'c5:2 c5:1 c5:1 e5:2 g5:2 c6:4 b5:2 g5:2  d5:2 d5:1 d5:1 f#5:2 a5:2 d6:4 c6:2 a5:2 ' +
+          'b5:4 g5:2 e5:2 b5:4 g5:2 e5:2  a5:2 g5:2 e5:2 d5:2 e5:4 b4:4 ' +
+          'c5:2 e5:2 g5:2 e5:2 c6:2 g5:2 e5:2 g5:2  b4:2 d#5:2 f#5:2 d#5:2 b5:4 f#5:2 d#5:2' },
+      { w: 'p12', v: .045, s: 'g4:8 b4:8 g4:8 b4:8 e4:8 g4:8 f#4:8 a4:8 g4:8 b4:8 g4:8 b4:8 e4:8 g4:8 f#4:8 d#4:8' },
+      { w: 'triangle', v: .22, s: rep('e2:2 e2:1 e2:1', 8) + rep('c2:2 c2:1 c2:1', 4) + rep('d2:2 d2:1 d2:1', 4) + rep('e2:2 e2:1 e2:1', 8) + rep('c2:2 c2:1 c2:1', 4) + rep('b1:2 b1:1 b1:1', 4) },
+      { w: 'dr', v: .11, s: rep('k:2 h:1 h:1 s:2 h:2 k:1 k:1 h:2 s:2 h:1 h:1', 8) }
+    ]
+  },
+  /* 赏金首 WANTED！ —— Dm Dm Bb C / Dm Dm Bb A */
+  boss: {
+    bpm: 176, ch: [
+      { w: 'p25', v: .10, s: 'd5:1 -:1 d5:1 -:1 f5:2 d5:2 a4:2 c5:2 d5:4  d5:1 -:1 d5:1 -:1 f5:2 g5:2 a5:4 g5:2 f5:2 ' +
+          'a#4:2 d5:2 f5:2 a#5:2 a5:2 f5:2 d5:2 f5:2  c5:2 e5:2 g5:2 c6:2 a#5:2 g5:2 e5:2 g5:2 ' +
+          'a5:4 f5:2 d5:2 a5:4 f5:2 d5:2  g5:2 f5:2 e5:2 d5:2 f5:4 d5:4 ' +
+          'a#5:6 a5:2 f5:4 d5:4  a5:2 c#6:2 e6:4 c#6:2 a5:2 e5:4' },
+      { w: 'p12', v: .045, s: 'f4:8 a4:8 f4:8 a4:8 d4:8 f4:8 e4:8 g4:8 f4:8 a4:8 f4:8 a4:8 d4:8 f4:8 c#4:8 e4:8' },
+      { w: 'triangle', v: .22, s: rep('d2:1 d2:1 d3:1 d2:1', 8) + rep('a#1:1 a#1:1 a#2:1 a#1:1', 4) + rep('c2:1 c2:1 c3:1 c2:1', 4) +
+          rep('d2:1 d2:1 d3:1 d2:1', 8) + rep('a#1:1 a#1:1 a#2:1 a#1:1', 4) + rep('a1:1 a1:1 a2:1 a1:1', 4) },
+      { w: 'dr', v: .12, s: rep('k:1 k:1 s:2 k:1 k:1 s:2 k:1 k:1 s:2 k:2 s:1 s:1', 8) }
+    ]
+  },
+  /* 洞窟 / 据点 */
+  dungeon: {
+    bpm: 84, ch: [
+      { w: 'triangle', v: .2, s: 'a3:4 e4:4 d#4:8 a3:4 e4:4 f4:8 a3:4 c4:4 b3:8 g#3:8 e3:8' },
+      { w: 'p12', v: .04, s: '-:8 e5:2 d#5:2 e5:4 -:8 e5:2 d#5:2 e5:4 -:8 c5:2 b4:2 c5:4 -:16' },
+      { w: 'p25', v: .05, s: 'a2:16 a2:16 a2:16 e2:16' },
+      { w: 'dr', v: .06, s: rep('k:8 h:4 h:4', 4) }
+    ]
+  },
+  /* 胜利 */
+  win: {
+    bpm: 150, once: true, ch: [
+      { w: 'p25', v: .11, s: 'g4:2 b4:2 d5:2 g5:4 d5:2 g5:2 b5:8 -:2 a5:2 b5:2 c6:2 b5:2 a5:2 b5:8' },
+      { w: 'p12', v: .06, s: 'd4:2 g4:2 b4:2 d5:4 b4:2 d5:2 g5:8 -:2 f#5:2 g5:2 a5:2 g5:2 f#5:2 g5:8' },
+      { w: 'triangle', v: .22, s: 'g2:6 g2:4 d3:4 g2:8 c3:6 d3:6 g2:8' }
+    ]
+  },
+  /* 妮娜 —— Am F C G / Am F G Am */
+  nina: {
+    bpm: 76, ch: [
+      { w: 'p25', v: .09, s: 'e5:6 c5:2 a4:8  f5:6 c5:2 a4:8  g5:6 e5:2 c5:4 e5:4  d5:8 b4:4 d5:4 ' +
+          'e5:4 a5:4 g5:4 e5:4  f5:6 a5:2 c6:8  b5:6 g5:2 d5:4 g5:4  a5:16' },
+      { w: 'p12', v: .04, s: arp('a3', 'e4', 'a4') + arp('c4', 'e4', 'a4') + arp('f3', 'c4', 'f4') + arp('a3', 'c4', 'f4') +
+          arp('c4', 'g4', 'c5') + arp('e4', 'g4', 'c5') + arp('g3', 'd4', 'g4') + arp('b3', 'd4', 'g4') +
+          arp('a3', 'e4', 'a4') + arp('c4', 'e4', 'a4') + arp('f3', 'c4', 'f4') + arp('a3', 'c4', 'f4') +
+          arp('g3', 'd4', 'g4') + arp('b3', 'd4', 'g4') + arp('a3', 'e4', 'a4') + arp('c4', 'e4', 'a4') },
+      { w: 'triangle', v: .18, s: 'a2:16 f2:16 c3:16 g2:16 a2:16 f2:16 g2:16 a2:16' }
+    ]
+  }
+};
+
+const Snd = {
+  ac: null, out: null, bus: null, muted: false, cur: null, timer: 0, nb: null, w25: null, w12: null,
+  init() {
+    if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { this.ac = new AC(); } catch (e) { this.ac = null; return; }
+    const ac = this.ac;
+    this.out = ac.createGain(); this.out.gain.value = this.muted ? 0 : 0.6;
+    const comp = ac.createDynamicsCompressor(); this.out.connect(comp); comp.connect(ac.destination);
+    const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0);
+    let l = 1;                                          // 15 位 LFSR，和红白机噪声通道同一原理
+    for (let i = 0; i < d.length; i++) { const bit = (l ^ (l >> 1)) & 1; l = (l >> 1) | (bit << 14); d[i] = (l & 1) ? 0.7 : -0.7; }
+    this.nb = b; this.w25 = this._wave(0.25); this.w12 = this._wave(0.125);
+    const w = this.cur; this.cur = null; if (w) this.bgm(w);
+  },
+  _wave(duty) {
+    const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+    for (let i = 1; i < n; i++) re[i] = 2 / (i * Math.PI) * Math.sin(i * Math.PI * duty);
+    return this.ac.createPeriodicWave(re, im);
+  },
+  toggle() { this.muted = !this.muted; if (this.out) this.out.gain.value = this.muted ? 0 : 0.6; },
+  tone(w, f, t, d, v, f2, dest) {
+    const ac = this.ac, o = ac.createOscillator(), g = ac.createGain();
+    if (w === 'p25') o.setPeriodicWave(this.w25); else if (w === 'p12') o.setPeriodicWave(this.w12); else o.type = w;
+    o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.004);
+    g.gain.linearRampToValueAtTime(v * 0.6, t + d * 0.8); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(g); g.connect(dest || this.out); o.start(t); o.stop(t + d + 0.03);
+  },
+  noise(t, d, v, rate, dest) {
+    const ac = this.ac, s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = this.nb; s.loop = true; s.playbackRate.value = rate || 1;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    s.connect(g); g.connect(dest || this.out); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.03);
+  },
+  bgm(name) {
+    if (this.cur === name) return;
+    this.cur = name;
+    if (this.timer) { clearInterval(this.timer); this.timer = 0; }
+    if (!this.ac) return;
+    const ac = this.ac;
+    if (this.bus) { const old = this.bus; old.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(() => old.disconnect(), 400); this.bus = null; }
+    const s = SONGS[name]; if (!s) return;
+    const bus = this.bus = ac.createGain(); bus.connect(this.out);
+    const stepT = 60 / s.bpm / 4;
+    if (!s.ev) s.ev = s.ch.map(c => parseSeq(c.s));
+    let chs;
+    const start = () => { chs = s.ch.map((c, i) => ({ c, ev: s.ev[i], i: 0, t: ac.currentTime + 0.08 })); };
+    start();
+    const pump = () => {
+      const now = ac.currentTime;
+      if (chs.some(c => c.t < now - 0.4)) start();      // 标签页被挂起后重新对齐
+      for (const c of chs) {
+        while (c.t < now + 0.3) {
+          const e = c.ev[c.i], d = e.len * stepT;
+          if (e.dr === 'k') { this.tone('triangle', 150, c.t, 0.12, c.c.v * 2.4, 45, bus); this.noise(c.t, 0.03, c.c.v * 0.6, 1.5, bus); }
+          else if (e.dr === 's') this.noise(c.t, 0.12, c.c.v * 1.2, 1.4, bus);
+          else if (e.dr === 'h') this.noise(c.t, 0.03, c.c.v * 0.5, 4, bus);
+          else if (e.f) this.tone(c.c.w, e.f, c.t, d * 0.94, c.c.v, 0, bus);
+          c.t += d; c.i++;
+          if (c.i >= c.ev.length) { if (s.once) { c.t = Infinity; break; } c.i = 0; }
+        }
+      }
+    };
+    pump(); this.timer = setInterval(pump, 70);
+  },
+  sfx(n) {
+    if (!this.ac || this.muted) return;
+    const t = this.ac.currentTime, T = (w, f, dt, d, v, f2) => this.tone(w, f, t + dt, d, v, f2), N = (dt, d, v, r) => this.noise(t + dt, d, v, r);
+    switch (n) {
+      case 'blip': T('square', 880, 0, .02, .03); break;
+      case 'cur': T('square', 660, 0, .035, .07); break;
+      case 'ok': T('square', 880, 0, .05, .08); T('square', 1320, .05, .07, .08); break;
+      case 'cancel': T('square', 440, 0, .09, .08, 220); break;
+      case 'no': T('square', 140, 0, .14, .1); break;
+      case 'hit': N(0, .09, .3, 1.2); T('square', 220, 0, .08, .1, 70); break;
+      case 'hurt': N(0, .16, .4, .7); T('square', 160, 0, .16, .14, 50); break;
+      case 'gun': N(0, .1, .4, 1.6); T('square', 320, 0, .07, .12, 90); break;
+      case 'shot': N(0, .4, .6, .45); T('triangle', 190, 0, .32, .6, 38); break;
+      case 'mg': for (let i = 0; i < 6; i++) { N(i * .05, .035, .32, 2.2); T('square', 240, i * .05, .03, .06, 120); } break;
+      case 'boom': N(0, .75, .7, .28); N(.05, .5, .4, .9); T('triangle', 110, 0, .6, .6, 28); break;
+      case 'die': N(0, .3, .35, .8); T('square', 500, 0, .3, .08, 60); break;
+      case 'miss': T('square', 700, 0, .1, .06, 300); break;
+      case 'heal': [523, 659, 784, 1047].forEach((f, i) => T('triangle', f, i * .06, .12, .2)); break;
+      case 'lvup': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => T('p25', f, i * .08, .12, .1)); break;
+      case 'coin': T('square', 1200, 0, .05, .07); T('square', 1600, .05, .1, .07); break;
+      case 'chest': [392, 523, 659, 784].forEach((f, i) => T('p25', f, i * .07, .1, .09)); break;
+      case 'engine': T('sawtooth', 55, 0, .5, .2, 110); N(0, .5, .12, .2); T('sawtooth', 82, .1, .4, .1, 150); break;
+      case 'door': N(0, .12, .2, .5); T('square', 110, 0, .1, .08, 70); break;
+      case 'enc': for (let i = 0; i < 4; i++) T('p25', 300 + i * 140, i * .07, .07, .1, 600 + i * 140); break;
+      case 'alarm': for (let i = 0; i < 3; i++) { T('square', 880, i * .24, .12, .09); T('square', 660, i * .24 + .12, .12, .09); } break;
+      case 'charge': T('sawtooth', 110, 0, .5, .1, 660); break;
+      case 'repair': for (let i = 0; i < 4; i++) { N(i * .12, .04, .2, 3); T('square', 1500, i * .12, .03, .05); } break;
+    }
+  }
+};
+/* =====================================================================
+ *  03 美术：所有像素画都在启动时由代码绘制（地图块 / 角色 / 敌人 / 背景）
+ * ===================================================================== */
+function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
+function hexRGB(c) { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+const P = {
+  r(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); },
+  e(g, x, y, rx, ry, c) {
+    g.fillStyle = c;
+    for (let j = -ry; j <= ry; j++) { const s = Math.round(rx * Math.sqrt(Math.max(0, 1 - j * j / ((ry + .4) * (ry + .4))))); g.fillRect(x - s, y + j, s * 2 + 1, 1); }
+  },
+  l(g, x0, y0, x1, y1, c, t) {
+    t = t || 1; g.fillStyle = c;
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1;
+    for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), t, t);
+  }
+};
+/* 自动描边：给不透明像素外圈加一圈深色，立刻就有“精灵图”的质感 */
+function outline(c, col) {
+  const g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), d = im.data, src = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) src[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+  const [r, gg, b] = hexRGB(col || '#1a1018');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (src[i]) continue;
+    if ((x > 0 && src[i - 1]) || (x < w - 1 && src[i + 1]) || (y > 0 && src[i - w]) || (y < h - 1 && src[i + w])) { d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+function whiten(c) { return mk(c.width, c.height, g => { g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }); }
+function flipC(c) { return mk(c.width, c.height, g => { g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); }); }
+
+const T = {
+  SAND: 0, DUNE: 1, GRASS: 2, ROCK: 3, WATER: 4, ROAD: 5, RUIN: 6, TREE: 7, TOWN: 8, CAVE: 9, FORT: 10,
+  DIRT: 11, PAVE: 12, WALL: 13, ROOF: 14, DOOR: 15, FENCE: 16, DTREE: 17, BARREL: 18,
+  FLOOR: 19, CWALL: 20, EXIT: 21, METAL: 22, MWALL: 23, CRATE: 24, MEXIT: 25
+};
+const SOLID = [];
+[T.ROCK, T.WATER, T.RUIN, T.TREE, T.WALL, T.ROOF, T.DOOR, T.FENCE, T.DTREE, T.BARREL, T.CWALL, T.MWALL, T.CRATE].forEach(i => SOLID[i] = 1);
+const TILE = [], SPR = {}, SPRW = {}, BG = {};
+const MINI_COL = ['#d9b36c', '#c9a058', '#a89a52', '#6a5a4e', '#2f7f78', '#a08a6c', '#8a8a8a', '#6a5a36', '#fff', '#fff', '#fff'];
+
+function buildTiles() {
+  const sp = (g, seed, base, cs, n) => { const r = mulberry(seed); P.r(g, 0, 0, 16, 16, base); for (let i = 0; i < n; i++) P.r(g, r() * 16 | 0, r() * 16 | 0, 1, 1, cs[i % cs.length]); };
+  const sand = (g, s) => sp(g, s || 1, '#d9b36c', ['#c79f58', '#e9cc8c', '#c79f58'], 16);
+  const dirt = (g, s) => sp(g, s || 2, '#b9976a', ['#a38358', '#cbab7e'], 14);
+  const cave = (g, s) => sp(g, s || 3, '#4c423c', ['#3e3632', '#5c5048'], 14);
+  const metal = g => {
+    P.r(g, 0, 0, 16, 16, '#5a5e6c'); P.r(g, 0, 0, 16, 1, '#6e7282'); P.r(g, 0, 0, 1, 16, '#6e7282'); P.r(g, 0, 15, 16, 1, '#444856'); P.r(g, 15, 0, 1, 16, '#444856');
+    for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) P.r(g, x, y, 1, 1, '#8a8e9c');
+  };
+  const tree = (g) => {
+    const c = '#4a3626';
+    P.r(g, 7, 6, 2, 9, c); P.l(g, 8, 8, 4, 4, c); P.l(g, 8, 7, 12, 3, c); P.l(g, 8, 10, 12, 8, c); P.l(g, 4, 4, 3, 2, c); P.l(g, 12, 3, 13, 1, c); P.r(g, 6, 14, 4, 1, '#3a2a1c');
+  };
+  const t = (id, fn) => { TILE[id] = mk(16, 16, fn); };
+  t(T.SAND, g => sand(g));
+  t(T.DUNE, g => {
+    sand(g, 5);
+    for (const y of [3, 9, 14]) for (let x = 0; x < 16; x++) { const yy = y + Math.round(Math.sin(x * Math.PI / 8 + y) * 1.2); P.r(g, x, yy, 1, 1, '#b98d48'); P.r(g, x, yy - 1, 1, 1, '#f0d898'); }
+  });
+  t(T.GRASS, g => {
+    sp(g, 7, '#c6ab66', ['#a89a4e', '#d8bc78'], 14);
+    for (const [x, y] of [[2, 4], [9, 2], [12, 9], [5, 11], [14, 14]]) { P.r(g, x, y, 1, 3, '#6f7a36'); P.r(g, x - 1, y + 1, 1, 2, '#8a8a42'); P.r(g, x + 1, y + 1, 1, 2, '#58642c'); }
+  });
+  t(T.ROCK, g => {
+    sand(g, 8);
+    const peak = (cx0, top, hh, l, d) => { for (let i = 0; i < hh; i++) { const w = Math.round(i * .7) + 1; P.r(g, cx0 - w, top + i, w, 1, l); P.r(g, cx0, top + i, w, 1, d); } };
+    peak(6, 2, 12, '#a8927a', '#6a5a4e'); peak(11, 6, 9, '#98846e', '#58493e'); P.r(g, 5, 2, 2, 2, '#c8b8a0');
+  });
+  TILE[T.WATER] = [0, 1].map(f => mk(16, 16, g => {
+    P.r(g, 0, 0, 16, 16, '#2f7f78'); const r = mulberry(11);
+    for (let i = 0; i < 6; i++) { const x = r() * 16 | 0, y = r() * 16 | 0; P.r(g, (x + f * 4) % 13, y, 3, 1, '#7fd0b8'); P.r(g, (x + 5 + f * 2) % 14, (y + 7) % 16, 2, 1, '#1f5f5c'); }
+  }));
+  t(T.ROAD, g => sp(g, 13, '#a08a6c', ['#8c7658', '#b49e80'], 20));
+  t(T.RUIN, g => {
+    sand(g, 14);
+    P.r(g, 2, 6, 5, 9, '#8a8a8a'); P.r(g, 2, 6, 5, 1, '#b4b4b4'); P.r(g, 4, 3, 2, 3, '#8a8a8a'); P.r(g, 9, 9, 5, 6, '#767676'); P.r(g, 9, 9, 5, 1, '#a0a0a0');
+    P.r(g, 3, 9, 1, 3, '#5a5a5a'); P.r(g, 11, 11, 2, 1, '#565656'); P.r(g, 6, 14, 3, 1, '#6a6a6a');
+  });
+  t(T.TREE, g => { sand(g, 15); tree(g); });
+  t(T.TOWN, g => {
+    sand(g, 16);
+    P.r(g, 2, 7, 6, 7, '#e8dcc0'); P.r(g, 1, 5, 8, 3, '#b84a30'); P.r(g, 4, 11, 2, 3, '#5a3820');
+    P.r(g, 9, 9, 5, 5, '#e0d2b4'); P.r(g, 8, 7, 7, 3, '#8a5a3a'); P.r(g, 11, 12, 1, 2, '#5a3820'); P.r(g, 1, 14, 14, 1, '#b08a50');
+  });
+  t(T.CAVE, g => {
+    sand(g, 17);
+    P.e(g, 8, 10, 7, 5, '#7a6858'); P.e(g, 7, 8, 5, 3, '#9a8672'); P.e(g, 8, 11, 3, 3, '#100c10'); P.r(g, 5, 12, 7, 3, '#100c10');
+  });
+  t(T.FORT, g => {
+    sand(g, 18);
+    P.r(g, 1, 6, 14, 9, '#4a4a56'); P.r(g, 1, 6, 14, 1, '#6e6e7c'); for (const x of [1, 5, 9, 13]) P.r(g, x, 4, 2, 2, '#4a4a56');
+    P.r(g, 6, 10, 4, 5, '#18141c'); P.r(g, 8, 0, 1, 5, '#aaa'); P.r(g, 9, 0, 4, 3, '#d02818'); P.r(g, 3, 9, 1, 1, '#f0d060'); P.r(g, 12, 9, 1, 1, '#f0d060');
+  });
+  t(T.DIRT, g => dirt(g));
+  t(T.PAVE, g => {
+    P.r(g, 0, 0, 16, 16, '#a9a39a'); const c = '#8e8880';
+    P.r(g, 0, 7, 16, 1, c); P.r(g, 0, 15, 16, 1, c); P.r(g, 7, 0, 1, 8, c); P.r(g, 15, 0, 1, 8, c); P.r(g, 3, 8, 1, 8, c); P.r(g, 11, 8, 1, 8, c);
+    P.r(g, 2, 2, 2, 1, '#bcb6ae'); P.r(g, 10, 11, 2, 1, '#bcb6ae');
+  });
+  t(T.WALL, g => {
+    P.r(g, 0, 0, 16, 16, '#dccdae'); P.r(g, 0, 5, 16, 1, '#c4b594'); P.r(g, 0, 11, 16, 1, '#c4b594'); P.r(g, 0, 15, 16, 1, '#a89878');
+    P.r(g, 4, 3, 8, 8, '#6a4a30'); P.r(g, 5, 4, 6, 6, '#7fb0cc'); P.r(g, 5, 4, 6, 2, '#b8dcec'); P.r(g, 8, 4, 1, 6, '#6a4a30');
+  });
+  t(T.ROOF, g => {
+    P.r(g, 0, 0, 16, 16, '#b24a32');
+    for (let k = 0; k < 4; k++) { P.r(g, 0, k * 4 + 3, 16, 1, '#8a3422'); P.r(g, 0, k * 4, 16, 1, '#c85e44'); for (let x = (k & 1) * 4; x < 16; x += 8) P.r(g, x, k * 4, 1, 3, '#8a3422'); }
+  });
+  t(T.DOOR, g => {
+    P.r(g, 0, 0, 16, 16, '#dccdae'); P.r(g, 0, 15, 16, 1, '#a89878');
+    P.r(g, 3, 2, 10, 14, '#5a3820'); P.r(g, 4, 3, 8, 13, '#8a5c38'); P.r(g, 4, 3, 8, 1, '#a87848'); P.r(g, 10, 9, 1, 2, '#f0d060'); P.r(g, 7, 3, 1, 13, '#74482a');
+  });
+  t(T.FENCE, g => {
+    dirt(g, 21); P.r(g, 0, 6, 16, 2, '#8f6c46'); P.r(g, 0, 10, 16, 2, '#8f6c46'); P.r(g, 0, 8, 16, 1, '#6a4c30');
+    P.r(g, 1, 3, 2, 11, '#7a5a3a'); P.r(g, 13, 3, 2, 11, '#7a5a3a'); P.r(g, 1, 3, 2, 1, '#a88a60'); P.r(g, 13, 3, 2, 1, '#a88a60');
+  });
+  t(T.DTREE, g => { dirt(g, 22); tree(g); });
+  t(T.BARREL, g => {
+    dirt(g, 23); P.r(g, 4, 4, 8, 10, '#6a7a5a'); P.r(g, 4, 4, 2, 10, '#8a9a7a'); P.r(g, 4, 6, 8, 1, '#39452e'); P.r(g, 4, 11, 8, 1, '#39452e');
+    P.r(g, 5, 3, 6, 1, '#9aaa8a'); P.r(g, 4, 14, 8, 1, '#2c3424');
+  });
+  t(T.FLOOR, g => cave(g));
+  t(T.CWALL, g => {
+    sp(g, 24, '#241e24', ['#322a32', '#1a161a'], 22); P.r(g, 2, 2, 5, 3, '#3a323a'); P.r(g, 9, 6, 5, 3, '#342c34'); P.r(g, 3, 9, 4, 2, '#302830');
+    P.r(g, 0, 13, 16, 3, '#151118'); P.r(g, 2, 2, 5, 1, '#4a404a'); P.r(g, 9, 6, 5, 1, '#443a44');
+  });
+  t(T.EXIT, g => { cave(g, 25); P.r(g, 2, 1, 12, 14, '#8a7a5a'); P.r(g, 3, 2, 10, 12, '#e8dca8'); P.r(g, 4, 3, 8, 10, '#fff8d8'); for (let i = 0; i < 4; i++) P.r(g, 3, 4 + i * 3, 10, 1, '#c8b888'); });
+  t(T.METAL, g => metal(g));
+  t(T.MWALL, g => {
+    P.r(g, 0, 0, 16, 16, '#2c2e3a'); P.r(g, 0, 0, 16, 2, '#454858'); P.r(g, 0, 11, 16, 3, '#e0b020');
+    for (let x = 0; x < 16; x += 6) { P.r(g, x, 11, 3, 1, '#181818'); P.r(g, x + 1, 12, 3, 1, '#181818'); P.r(g, x + 2, 13, 3, 1, '#181818'); }
+    P.r(g, 0, 14, 16, 2, '#1c1e28'); P.r(g, 3, 5, 1, 1, '#6a6e7e'); P.r(g, 12, 5, 1, 1, '#6a6e7e');
+  });
+  t(T.CRATE, g => {
+    metal(g); P.r(g, 2, 2, 12, 12, '#8a6a3a'); P.r(g, 2, 2, 12, 1, '#b08a50'); P.r(g, 2, 13, 12, 1, '#5a4424');
+    P.l(g, 3, 3, 12, 12, '#5a4424'); P.l(g, 12, 3, 3, 12, '#5a4424'); P.r(g, 2, 2, 1, 12, '#a07a44'); P.r(g, 13, 2, 1, 12, '#5a4424');
+  });
+  t(T.MEXIT, g => { metal(g); P.r(g, 2, 2, 12, 12, '#c8b888'); P.r(g, 3, 3, 10, 10, '#fff8d8'); P.r(g, 7, 5, 2, 6, '#c08a30'); P.r(g, 5, 9, 6, 1, '#c08a30'); P.r(g, 6, 10, 4, 1, '#c08a30'); });
+}
+
+/* ---------- 角色生成器：一套参数画出 3 个朝向 x 2 帧 ---------- */
+function charSet(o) {
+  const f = (dir, fr) => outline(mk(16, 16, g => {
+    const r = (x, y, w, h, c) => P.r(g, x, y, w, h, c), bt = o.boots || '#3a2820', ey = '#20141c', hl = o.long ? 7 : 3;
+    if (dir === 's') {
+      if (fr) { r(5, 12, 2, 3, o.pants); r(9, 12, 2, 3, o.pants); r(4, 14, 3, 1, bt); r(9, 14, 3, 1, bt); }
+      else { r(6, 12, 4, 3, o.pants); r(5, 14, 5, 1, bt); }
+      r(5, 7, 6, 5, o.coat); r(7, 8, 2, 3, o.coat2 || o.coat); r(7, 11, 2, 1, o.skin);
+      if (o.scarf) { r(5, 7, 6, 1, o.scarf); r(11, 7, 2, 1, o.scarf); r(12, 8, 1, 2, o.scarf); }
+      r(5, 3, 6, 4, o.skin); r(5, 1, 7, 2, o.hair); r(9, 3, 3, hl, o.hair); r(6, 4, 1, 2, ey);
+      if (o.beard) r(5, 6, 3, 1, o.beard);
+      if (o.hat) { r(4, 1, 8, 2, o.hat); r(3, 3, 6, 1, o.hat); }
+    } else {
+      const a = fr ? 1 : 0;
+      r(5, 12, 2, 3 - a, o.pants); r(9, 12, 2, 2 + a, o.pants); r(5, 14 - a, 2, 1, bt); r(9, 13 + a, 2, 1, bt);
+      r(4, 7, 8, 5, o.coat); r(3, 8, 1, 3, o.coat2 || o.coat); r(12, 8, 1, 3, o.coat2 || o.coat); r(3, 11, 1, 1, o.skin); r(12, 11, 1, 1, o.skin);
+      if (dir === 'd') {
+        if (o.scarf) r(5, 7, 6, 1, o.scarf);
+        if (o.apron) r(6, 8, 4, 4, o.apron);
+        r(4, 3, 8, 4, o.skin); r(4, 1, 8, 2, o.hair); r(3, 2, 1, hl, o.hair); r(12, 2, 1, hl, o.hair); r(6, 4, 1, 2, ey); r(9, 4, 1, 2, ey);
+        if (o.beard) r(5, 6, 6, 1, o.beard);
+      } else {
+        if (o.scarf) { r(5, 7, 6, 1, o.scarf); r(7, 8, 2, 4, o.scarf); }
+        r(4, 1, 8, o.long ? 8 : 5, o.hair); r(3, 2, 1, hl, o.hair); r(12, 2, 1, hl, o.hair); if (!o.long) r(5, 6, 6, 1, o.skin);
+      }
+      if (o.hat) { r(3, 1, 10, 2, o.hat); r(2, 3, 12, 1, o.hat); }
+    }
+  }));
+  return { d: [f('d', 0), f('d', 1)], u: [f('u', 0), f('u', 1)], s: [f('s', 0), f('s', 1)] };
+}
+function tankSet(p) {
+  const f = (dir, fr) => outline(mk(16, 16, g => {
+    const r = (x, y, w, h, c) => P.r(g, x, y, w, h, c);
+    if (dir === 's') {
+      r(2, 10, 12, 4, p.t); for (let i = 0; i < 6; i++) r(2 + i * 2 + fr, 11, 1, 2, '#6a6a72');
+      r(3, 6, 10, 5, p.h); r(3, 6, 10, 1, p.hl); r(3, 10, 10, 1, p.hd); r(6, 3, 6, 4, p.h); r(6, 3, 6, 1, p.hl); r(1, 4, 5, 2, p.b); r(1, 4, 5, 1, '#ccc');
+    } else {
+      r(2, 2, 3, 12, p.t); r(11, 2, 3, 12, p.t);
+      for (let i = 0; i < 6; i++) { r(2, 2 + i * 2 + fr, 3, 1, '#6a6a72'); r(11, 2 + i * 2 + fr, 3, 1, '#6a6a72'); }
+      r(4, 3, 8, 10, p.h); r(4, 3, 8, 1, p.hl); r(4, 12, 8, 1, p.hd); r(5, 5, 6, 6, p.hl); r(6, 6, 4, 4, p.h);
+      if (dir === 'd') r(7, 9, 2, 6, p.b); else r(7, 1, 2, 6, p.b);
+    }
+  }));
+  return { d: [f('d', 0), f('d', 1)], u: [f('u', 0), f('u', 1)], s: [f('s', 0), f('s', 1)] };
+}
+/* 战斗画面用的侧视战车（朝左） */
+function tankArt(g, p, o) {
+  o = o || {};
+  P.r(g, 7, 24, 42, 8, p.t); P.r(g, 5, 26, 46, 4, p.t); P.r(g, 7, 24, 42, 1, '#55555c');
+  for (let i = 0; i < 5; i++) { const x = 11 + Math.round(i * 8.5); P.e(g, x, 28, 3, 3, '#3a3a42'); P.r(g, x - 1, 27, 2, 2, '#8a8a92'); }
+  P.r(g, 5, 17, 46, 8, p.h); P.r(g, 3, 20, 3, 4, p.h); P.r(g, 5, 17, 46, 1, p.hl); P.r(g, 5, 23, 46, 2, p.hd);
+  for (let x = 9; x < 50; x += 8) P.r(g, x, 20, 1, 1, p.hd);
+  P.r(g, 19, 8, 22, 9, p.h); P.r(g, 17, 10, 2, 6, p.h); P.r(g, 19, 8, 22, 1, p.hl); P.r(g, 19, 15, 22, 2, p.hd);
+  P.r(g, 31, 5, 8, 3, p.hd); P.r(g, 31, 5, 8, 1, p.hl);
+  P.r(g, 2, 11, 16, 3, p.b); P.r(g, 1, 10, 3, 5, p.b); P.r(g, 2, 11, 16, 1, '#c8c8d0');
+  if (o.twin) { P.r(g, 3, 15, 15, 2, p.b); P.r(g, 2, 14, 2, 4, p.b); }
+  P.r(g, 44, 1, 1, 8, '#8a8a8a'); P.r(g, 24, 4, 6, 2, '#55555c'); P.r(g, 21, 5, 4, 1, '#55555c');
+  if (o.mark) o.mark(g);
+}
+
+function buildSprites() {
+  const SK = '#f0c090';
+  SPR.wolf = charSet({ hair: '#c82818', skin: SK, coat: '#2c3444', coat2: '#3a4458', pants: '#39404c', scarf: '#e83020' });
+  SPR.man = charSet({ hair: '#5a3a20', skin: SK, coat: '#4a7a4a', pants: '#5a4a3a' });
+  SPR.woman = charSet({ hair: '#8a4a2a', skin: '#f4d0a8', coat: '#b85a7a', pants: '#b85a7a', long: 1, apron: '#f0e8d8' });
+  SPR.old = charSet({ hair: '#d8d8d8', skin: '#e0b088', coat: '#6a5a7a', pants: '#4a4050', beard: '#d8d8d8' });
+  SPR.kid = charSet({ hair: '#3a2a20', skin: SK, coat: '#3a6ab0', pants: '#6a5a3a', hat: '#d8a020' });
+  SPR.girl = charSet({ hair: '#e0b040', skin: '#f4d0a8', coat: '#e87a50', pants: '#e87a50', long: 1 });
+  SPR.drunk = charSet({ hair: '#3a3a3a', skin: '#e89878', coat: '#8a7a4a', pants: '#4a4a5a', beard: '#3a3a3a' });
+  SPR.hunter = charSet({ hair: '#6a6a6a', skin: '#d8a070', coat: '#6a4a2a', pants: '#3a3a3a', hat: '#4a3a2a', scarf: '#c8b060' });
+  const dog = fr => outline(mk(16, 16, g => {
+    const c = '#c89858', d = '#8a6a3a';
+    P.r(g, 5, 8, 8, 4, c); P.r(g, 2, 6, 4, 4, c); P.r(g, 1, 8, 2, 2, c); P.r(g, 1, 8, 1, 1, '#201018'); P.r(g, 3, 7, 1, 1, '#201018'); P.r(g, 4, 4, 2, 3, d);
+    P.r(g, 13, 6 - fr, 1, 3, d); P.r(g, 5 + fr, 12, 2, 2, d); P.r(g, 10 - fr, 12, 2, 2, d); P.r(g, 6, 8, 5, 1, d);
+  }));
+  SPR.dog = { d: [dog(0), dog(1)], u: [dog(0), dog(1)], s: [dog(0), dog(1)] };
+  const RED = { h: '#c8281c', hl: '#f06048', hd: '#7a1410', t: '#2a2a30', b: '#8a8a94' };
+  const BLK = { h: '#2c2834', hl: '#6a5a80', hd: '#100c18', t: '#18141c', b: '#5a5464' };
+  SPR.tank = tankSet(RED);
+  SPR.maneW = tankSet(BLK);
+  SPR.chest = outline(mk(16, 16, g => { P.r(g, 2, 5, 12, 9, '#8a5a2a'); P.r(g, 2, 5, 12, 3, '#b07a3a'); P.r(g, 2, 8, 12, 1, '#e8c040'); P.r(g, 7, 8, 2, 3, '#e8c040'); P.r(g, 2, 13, 12, 1, '#5a3a1a'); }));
+  SPR.chestO = outline(mk(16, 16, g => { P.r(g, 2, 2, 12, 4, '#6a4420'); P.r(g, 2, 2, 12, 1, '#b07a3a'); P.r(g, 2, 7, 12, 7, '#8a5a2a'); P.r(g, 3, 7, 10, 2, '#201008'); P.r(g, 2, 13, 12, 1, '#5a3a1a'); }));
+  SPR.cannonW = outline(mk(16, 16, g => { P.r(g, 2, 10, 12, 5, '#55555e'); P.r(g, 2, 13, 12, 1, '#e0b020'); P.e(g, 7, 9, 4, 3, '#7a7a86'); P.l(g, 7, 6, 12, 1, '#44444c', 3); P.r(g, 5, 8, 2, 2, '#f22'); }));
+  const fin = fr => outline(mk(16, 16, g => {
+    for (let i = 0; i < 8; i++) P.r(g, 5 + Math.round(i * .5), 11 - i, 8 - i, 1, i < 2 ? '#465666' : '#5a6a7a');
+    P.r(g, 2 + fr, 12, 5, 1, '#f0d898'); P.r(g, 9 - fr, 13, 5, 1, '#f0d898'); P.r(g, 4, 14, 8, 1, '#b98d48');
+  }));
+  SPR.fin = [fin(0), fin(1)];
+  SPR.crabW = outline(mk(16, 16, g => { P.e(g, 8, 9, 5, 4, '#4a6a9a'); P.e(g, 7, 8, 3, 2, '#8ab0d8'); P.e(g, 2, 6, 2, 2, '#4a6a9a'); P.e(g, 13, 6, 2, 2, '#4a6a9a'); P.r(g, 6, 3, 1, 3, '#2a3a5a'); P.r(g, 9, 3, 1, 3, '#2a3a5a'); P.r(g, 4, 13, 1, 2, '#2a3a5a'); P.r(g, 11, 13, 1, 2, '#2a3a5a'); }));
+  SPR.cell = outline(mk(16, 16, g => { P.r(g, 2, 2, 12, 13, '#3a3c48'); for (let x = 3; x < 14; x += 3) P.r(g, x, 3, 1, 11, '#8a8e9c'); P.r(g, 6, 8, 4, 2, '#e83020'); }));
+
+  /* ---- 战斗用精灵 ---- */
+  const E = (k, w, h, fn) => { SPR[k] = outline(mk(w, h, fn)); SPRW[k] = whiten(SPR[k]); };
+  E('ptank', 56, 34, g => tankArt(g, RED, { mark: g2 => { P.r(g2, 27, 11, 5, 3, '#fff'); P.r(g2, 26, 10, 2, 1, '#fff'); P.r(g2, 31, 10, 2, 1, '#fff'); P.r(g2, 28, 13, 1, 1, RED.h); P.r(g2, 30, 13, 1, 1, RED.h); } }));
+  SPRW.wolfS = whiten(SPR.wolf.s[0]);
+  E('ant', 40, 26, g => {
+    const d = '#6a2014', m = '#a03820', l = '#d86838';
+    for (const [x, dx] of [[13, -5], [19, -1], [24, 5]]) { P.l(g, x, 15, x + dx, 23, d, 2); P.l(g, x + dx, 23, x + dx + 2, 24, d, 1); }
+    P.e(g, 9, 14, 7, 6, d); P.e(g, 8, 13, 6, 5, m); P.e(g, 7, 11, 3, 2, l); P.r(g, 4, 15, 9, 1, d);
+    P.e(g, 19, 14, 4, 4, d); P.e(g, 19, 13, 3, 3, m);
+    P.e(g, 28, 12, 5, 5, d); P.e(g, 28, 11, 4, 4, m); P.r(g, 29, 9, 3, 3, '#fff'); P.r(g, 31, 10, 1, 1, '#000');
+    P.l(g, 32, 13, 37, 10, '#e8d8b0'); P.l(g, 32, 15, 37, 18, '#e8d8b0'); P.l(g, 37, 10, 38, 13, '#e8d8b0'); P.l(g, 37, 18, 38, 15, '#e8d8b0');
+    P.l(g, 27, 7, 24, 2, d); P.l(g, 29, 7, 32, 2, d);
+  });
+  E('cactus', 32, 36, g => {
+    const d = '#2e6a34', m = '#4a9a4a', l = '#8ad07a';
+    P.e(g, 15, 9, 5, 4, m); P.r(g, 10, 9, 11, 25, m); P.r(g, 10, 9, 3, 25, l); P.r(g, 18, 9, 3, 25, d);
+    P.r(g, 3, 17, 7, 4, m); P.r(g, 3, 10, 4, 8, m); P.r(g, 3, 10, 1, 8, l); P.r(g, 21, 21, 6, 4, m); P.r(g, 24, 15, 4, 7, m); P.r(g, 27, 15, 1, 7, d);
+    for (const [x, y] of [[13, 22], [16, 27], [12, 30], [17, 19], [5, 13], [25, 18]]) P.r(g, x, y, 1, 1, '#f0f0c0');
+    P.r(g, 16, 10, 14, 4, '#55555c'); P.r(g, 16, 10, 14, 1, '#9a9aa2'); P.r(g, 28, 9, 2, 6, '#77777e');
+    P.r(g, 12, 16, 2, 2, '#f33'); P.r(g, 16, 16, 2, 2, '#f33'); P.r(g, 12, 20, 6, 1, d);
+  });
+  E('drone', 32, 24, g => {
+    P.r(g, 3, 2, 26, 1, '#c8c8d0'); P.r(g, 15, 3, 2, 3, '#55555c');
+    P.e(g, 15, 11, 11, 6, '#565a6a'); P.e(g, 14, 10, 9, 4, '#8a8ea0'); P.e(g, 12, 8, 4, 1, '#c0c4d4');
+    P.r(g, 20, 9, 5, 4, '#300'); P.r(g, 21, 10, 3, 2, '#f22'); P.r(g, 22, 10, 1, 1, '#fff');
+    P.r(g, 16, 17, 12, 2, '#44444c'); P.r(g, 27, 16, 2, 4, '#66666e'); P.r(g, 5, 19, 12, 1, '#44444c'); P.r(g, 7, 17, 1, 2, '#44444c'); P.r(g, 14, 17, 1, 2, '#44444c');
+  });
+  E('biker', 46, 34, g => {
+    P.r(g, 2, 21, 9, 2, '#b0b0b8'); P.r(g, 9, 19, 26, 4, '#983028'); P.r(g, 9, 19, 26, 1, '#d05040'); P.r(g, 16, 22, 11, 5, '#66666e'); P.r(g, 18, 23, 2, 3, '#9a9aa2');
+    P.l(g, 33, 19, 37, 11, '#8a8a92', 2); P.r(g, 37, 14, 4, 4, '#ffe880'); P.l(g, 34, 20, 37, 25, '#8a8a92', 2);
+    for (const x of [9, 36]) { P.e(g, x, 26, 6, 6, '#222228'); P.e(g, x, 26, 3, 3, '#8a8a92'); P.r(g, x, 26, 1, 1, '#222'); }
+    P.r(g, 17, 9, 8, 10, '#44485a'); P.r(g, 17, 9, 8, 1, '#6a6e84'); P.r(g, 15, 9, 3, 3, '#b0b0b8'); P.l(g, 24, 12, 34, 13, '#44485a', 2); P.r(g, 34, 12, 3, 3, '#f0c090');
+    P.r(g, 19, 17, 8, 3, '#39404c'); P.e(g, 22, 5, 3, 3, '#f0c090'); P.r(g, 20, 0, 5, 3, '#e040c0'); P.r(g, 23, 5, 3, 1, '#201018'); P.r(g, 23, 7, 2, 1, '#802020');
+  });
+  SPR.spg = outline(flipC(mk(56, 34, g => tankArt(g, { h: '#6a7a3a', hl: '#9aaa5a', hd: '#3a4a20', t: '#2a2a24', b: '#70705c' }, { mark: g2 => { P.r(g2, 26, 11, 6, 1, '#e0d8a0'); P.r(g2, 28, 10, 2, 4, '#e0d8a0'); } })))); SPRW.spg = whiten(SPR.spg);
+  E('rat', 32, 22, g => {
+    const d = '#5a4a4a', m = '#8a7878';
+    P.l(g, 5, 13, 1, 8, '#d09090'); P.l(g, 1, 8, 3, 4, '#d09090');
+    P.e(g, 14, 13, 9, 6, d); P.e(g, 13, 12, 7, 4, m); P.e(g, 24, 13, 5, 4, d); P.e(g, 24, 12, 4, 3, m); P.r(g, 28, 13, 3, 2, '#e8a0a0');
+    P.e(g, 21, 7, 2, 2, '#d09090'); P.r(g, 25, 11, 2, 2, '#f22'); P.r(g, 27, 16, 1, 2, '#fff'); P.r(g, 8, 18, 3, 2, d); P.r(g, 18, 18, 3, 2, d); P.r(g, 10, 9, 6, 1, '#a89898');
+  });
+  E('slime', 30, 22, g => {
+    P.e(g, 14, 15, 13, 5, '#2a7a3a'); P.e(g, 14, 12, 10, 8, '#4aaa4a'); P.e(g, 13, 11, 8, 6, '#6ac860'); P.e(g, 9, 7, 3, 2, '#c0f8b0');
+    P.r(g, 14, 10, 3, 4, '#fff'); P.r(g, 20, 10, 3, 4, '#fff'); P.r(g, 16, 11, 1, 2, '#000'); P.r(g, 22, 11, 1, 2, '#000'); P.r(g, 15, 16, 7, 1, '#1a5a2a');
+    P.r(g, 3, 18, 2, 2, '#4aaa4a'); P.r(g, 25, 19, 2, 1, '#4aaa4a'); P.r(g, 22, 4, 2, 2, '#6ac860');
+  });
+  E('acar', 52, 34, g => {
+    P.r(g, 4, 13, 40, 12, '#5a5a66'); P.r(g, 4, 13, 40, 1, '#8a8a98'); P.r(g, 4, 23, 40, 2, '#3a3a44'); P.r(g, 44, 16, 4, 9, '#5a5a66'); P.r(g, 10, 7, 22, 6, '#4c4c58'); P.r(g, 10, 7, 22, 1, '#7a7a88');
+    P.r(g, 24, 3, 9, 4, '#3a3a44'); P.r(g, 32, 4, 13, 2, '#8a8a92'); P.r(g, 34, 15, 8, 3, '#9cd0f0'); P.r(g, 34, 15, 8, 1, '#d0ecff');
+    for (const x of [11, 25, 39]) { P.e(g, x, 27, 5, 5, '#222228'); P.e(g, x, 27, 2, 2, '#8a8a92'); }
+    P.r(g, 14, 15, 6, 6, '#e0e0e0'); P.r(g, 15, 17, 1, 2, '#000'); P.r(g, 18, 17, 1, 2, '#000'); P.r(g, 16, 20, 2, 1, '#000');
+    for (const y of [17, 20, 23]) P.r(g, 48, y, 3, 1, '#d0d0d8'); P.r(g, 6, 9, 3, 4, '#d02818');
+  });
+  E('crab', 70, 46, g => {
+    const d = '#2a3a5a', m = '#4a6a9a', l = '#8ab0d8';
+    for (const s of [0, 1]) {
+      const X = x => s ? 69 - x : x;
+      P.l(g, X(22), 28, X(8), 40, d, 2); P.l(g, X(25), 31, X(13), 43, d, 2); P.l(g, X(29), 33, X(21), 44, d, 2);
+      P.l(g, X(19), 23, X(11), 18, d, 3); P.e(g, X(8), 14, 7, 6, d); P.e(g, X(8), 13, 6, 5, m); P.e(g, X(7), 11, 3, 2, l);
+      g.clearRect(s ? 63 : 0, 13, 7, 2);
+      P.r(g, X(29) - (s ? 1 : 0), 8, 2, 7, d); P.e(g, X(29), 7, 2, 2, '#fff'); P.r(g, X(29), 7, 1, 1, '#000');
+    }
+    P.e(g, 34, 26, 19, 12, d); P.e(g, 34, 24, 17, 10, m); P.e(g, 29, 19, 9, 4, l);
+    for (const [x, y] of [[22, 27], [34, 31], [46, 27], [28, 33], [40, 33]]) P.r(g, x, y, 2, 2, d);
+    P.r(g, 28, 34, 12, 1, '#101828'); P.r(g, 30, 35, 2, 2, '#fff'); P.r(g, 36, 35, 2, 2, '#fff');
+  });
+  E('cannon', 92, 60, g => {
+    P.r(g, 6, 42, 64, 16, '#44444c'); P.r(g, 6, 42, 64, 1, '#7a7a86'); P.r(g, 12, 36, 52, 6, '#55555e'); P.r(g, 12, 36, 52, 1, '#8a8a96');
+    for (let x = 8; x < 68; x += 8) { P.r(g, x, 52, 4, 4, '#e8c020'); P.r(g, x + 4, 52, 4, 4, '#181818'); }
+    for (let x = 10; x < 68; x += 10) P.r(g, x, 46, 2, 2, '#8a8a96');
+    P.l(g, 38, 22, 80, 6, '#3a3a42', 11); P.l(g, 39, 22, 80, 7, '#66666e', 6); P.l(g, 40, 23, 80, 8, '#9a9aa6', 2);
+    P.e(g, 85, 11, 6, 7, '#2a2a32'); P.e(g, 86, 11, 3, 4, '#000'); P.l(g, 54, 21, 58, 30, '#3a3a42', 3); P.l(g, 66, 16, 69, 24, '#3a3a42', 3);
+    P.e(g, 36, 34, 15, 13, '#5a5a66'); P.e(g, 33, 30, 10, 7, '#8a8a98'); P.e(g, 31, 27, 4, 2, '#b8b8c4');
+    P.r(g, 26, 34, 7, 5, '#400'); P.r(g, 27, 35, 5, 3, '#f22'); P.r(g, 28, 35, 2, 1, '#fff');
+  });
+  E('shark', 88, 50, g => {
+    const d = '#465666', m = '#5a6a7a', l = '#8a9aaa';
+    for (let i = 0; i < 14; i++) P.r(g, 24 + Math.round(i * .6), 17 - i, 15 - i, 1, i < 3 ? m : d);
+    P.e(g, 38, 31, 27, 14, m); P.e(g, 36, 27, 20, 7, l); P.e(g, 42, 38, 22, 7, '#c8d0d8');
+    P.e(g, 64, 27, 15, 11, m); P.e(g, 62, 22, 10, 4, l);
+    P.r(g, 58, 28, 22, 8, '#400a0a'); P.r(g, 60, 30, 18, 4, '#801818');
+    for (let i = 0; i < 7; i++) { P.r(g, 59 + i * 3, 28, 2, 3, '#fff'); P.r(g, 60 + i * 3, 33, 2, 3, '#fff'); }
+    P.r(g, 67, 18, 4, 4, '#ff0'); P.r(g, 69, 19, 1, 2, '#000'); P.l(g, 30, 26, 38, 30, d); P.l(g, 34, 23, 42, 27, d);
+    P.r(g, 46, 22, 8, 5, '#8a8a92'); P.r(g, 46, 22, 8, 1, '#c8c8d0'); P.r(g, 47, 24, 1, 1, '#333'); P.r(g, 52, 24, 1, 1, '#333');
+    P.e(g, 44, 46, 42, 4, '#c79f58'); P.e(g, 44, 45, 36, 2, '#f0d898');
+    for (const [x, y] of [[6, 40], [14, 36], [78, 38], [84, 42], [20, 42]]) P.r(g, x, y, 2, 2, '#e9cc8c');
+  });
+  SPR.mane = outline(flipC(mk(56, 34, g => tankArt(g, BLK, {
+    twin: 1, mark: g2 => {
+      P.r(g2, 26, 10, 6, 4, '#e0e0e0'); P.r(g2, 27, 11, 1, 1, '#000'); P.r(g2, 30, 11, 1, 1, '#000'); P.r(g2, 27, 14, 4, 1, '#e0e0e0'); P.r(g2, 28, 14, 1, 1, '#000'); P.r(g2, 30, 14, 1, 1, '#000');
+      for (let x = 8; x < 50; x += 6) P.r(g2, x, 15, 2, 2, '#b01818'); P.r(g2, 41, 9, 3, 2, '#b01818'); P.r(g2, 45, 2, 4, 3, '#d02818');
+    }
+  })))); SPRW.mane = whiten(SPR.mane);
+}
+
+/* ---------- 战斗 / 标题背景 ---------- */
+const BGP = {
+  day: { sky: ['#3f7fc0', '#5c9bd0', '#86b9dc', '#b4d6e2', '#e4e2c4'], sun: [252, 22, 9, '#fff8d0'], mesa: '#b98f62', mesa2: '#9a7450', gr: '#d9b36c', ga: '#c79f58', gb: '#ecd090' },
+  dusk: { sky: ['#241536', '#4c1d48', '#8c2a44', '#cc4a36', '#ee8a3c', '#f8c45c'], sun: [236, 56, 17, '#ffe890'], mesa: '#3a1830', mesa2: '#52203a', gr: '#9a5234', ga: '#7c3e2a', gb: '#c07848' },
+  dawn: { sky: ['#28305c', '#5a4a80', '#b0688c', '#f09a78', '#fcd088', '#fff0c0'], sun: [64, 58, 17, '#fffbe0'], mesa: '#5a4468', mesa2: '#74587c', gr: '#c89460', ga: '#a87848', gb: '#e8bc84' }
+};
+function makeBG(k) {
+  return mk(320, 160, g => {
+    const r = mulberry(k.length * 77 + k.charCodeAt(0));
+    if (k === 'cave') {
+      P.r(g, 0, 0, 320, 160, '#120e16'); P.r(g, 0, 0, 320, 78, '#231c28');
+      for (let i = 0; i < 60; i++) P.r(g, r() * 320, r() * 74, 4 + r() * 14, 2 + r() * 4, r() < .5 ? '#2e2634' : '#1b1520');
+      for (let i = 0; i < 16; i++) { const x = r() * 320 | 0, n = 8 + r() * 26 | 0, w = 4 + r() * 6 | 0; for (let j = 0; j < n; j++) { const ww = Math.max(1, Math.round(w * (1 - j / n))); P.r(g, x - ww, j, ww * 2, 1, '#151018'); } }
+      P.r(g, 0, 78, 320, 82, '#3c3430'); P.r(g, 0, 78, 320, 1, '#5a4e48');
+      for (let i = 0; i < 120; i++) { const y = 80 + (r() * 80 | 0); P.r(g, r() * 320, y, 2 + r() * 8, 1, r() < .5 ? '#2e2826' : '#4c423c'); }
+    } else if (k === 'fort') {
+      P.r(g, 0, 0, 320, 80, '#262834'); P.r(g, 0, 20, 320, 2, '#3a3d4e'); P.r(g, 0, 50, 320, 1, '#1a1c26');
+      for (let x = 0; x < 320; x += 40) { P.r(g, x, 0, 2, 80, '#1a1c26'); P.r(g, x + 2, 0, 1, 80, '#343746'); P.r(g, x + 18, 30, 6, 3, '#d02818'); P.r(g, x + 19, 31, 2, 1, '#ff8070'); }
+      P.r(g, 0, 72, 320, 8, '#d8a820'); for (let x = 0; x < 320; x += 12) for (let j = 0; j < 8; j++) P.r(g, x + j, 72 + j, 5, 1, '#181818');
+      P.r(g, 0, 80, 320, 80, '#4c505e'); let y = 80, s = 3; while (y < 160) { P.r(g, 0, y, 320, 1, '#3a3d4a'); y += s; s += 2; }
+      for (let i = 0; i < 9; i++) P.l(g, 160 + (i - 4) * 14, 80, 160 + (i - 4) * 70, 160, '#3a3d4a');
+    } else {
+      const p = BGP[k], n = p.sky.length, bh = Math.ceil(74 / n);
+      p.sky.forEach((c, i) => { P.r(g, 0, i * bh, 320, bh, c); if (i < n - 1) for (let x = 0; x < 320; x += 2) { P.r(g, x + (i & 1), i * bh + bh - 1, 1, 1, p.sky[i + 1]); P.r(g, x + 1 - (i & 1), i * bh + bh - 2, 1, 1, x % 4 ? c : p.sky[i + 1]); } });
+      P.e(g, p.sun[0], p.sun[1], p.sun[2], p.sun[2], p.sun[3]);
+      for (let i = 0; i < 7; i++) { const x = r() * 340 - 20 | 0, w = 24 + r() * 60 | 0, h = 5 + r() * 16 | 0, c = i & 1 ? p.mesa : p.mesa2; P.r(g, x, 74 - h, w, h, c); P.r(g, x + 4, 74 - h - 2, w - 8, 2, c); }
+      P.r(g, 0, 74, 320, 86, p.gr);
+      for (let i = 0; i < 170; i++) { const y = 75 + (r() * r() * 85 | 0), x = r() * 320 | 0, w = 3 + (y - 70) / 6 + r() * 8 | 0; P.r(g, x, y, w, 1, r() < .5 ? p.ga : p.gb); }
+    }
+  });
+}
+function buildArt() {
+  buildTiles(); buildSprites();
+  for (const k of ['day', 'dusk', 'dawn', 'cave', 'fort']) BG[k] = makeBG(k);
+}
+/* =====================================================================
+ *  04 数据 / 世界生成 / 地图 / 探索场景
+ * ===================================================================== */
+const ITEMS = {
+  cap: { n: '回复胶囊', d: '恢复红狼 80 HP。', p: 20, heal: 80 },
+  cap2: { n: '强效回复剂', d: '恢复红狼 250 HP。', p: 90, heal: 250 },
+  pack: { n: '装甲包', d: '为战车补充 250 片装甲片。', p: 150, sp: 250 },
+  kit: { n: '修理工具', d: '修好破损的主炮。', p: 120, fix: 1 },
+  smoke: { n: '烟幕弹', d: '战斗中使用，必定能脱身。', p: 60, smoke: 1 }
+};
+const WPN = { revolver: { n: '左轮手枪', a: 12, p: 0 }, shotgun: { n: '霰弹枪', a: 28, p: 450 }, rifle: { n: '突击步枪', a: 48, p: 1600 } };
+const ARM = { jacket: { n: '皮夹克', a: 8, p: 0 }, vest: { n: '防弹背心', a: 20, p: 380 }, combat: { n: '战斗装甲', a: 38, p: 1500 } };
+const GUN = { g88: { n: '88mm炮', a: 95, m: 16, p: 0 }, g105: { n: '105mm加农炮', a: 150, m: 20, p: 1200 }, g125: { n: '125mm滑膛炮', a: 225, m: 24, p: 3800 } };
+const MG = { m77: { n: '7.7mm机枪', a: 30, p: 0 }, vulcan: { n: '火神机炮', a: 50, p: 900 }, twin: { n: '双联机炮', a: 78, p: 2600 } };
+const SE = { rocket: { n: '红狼火箭', a: 170, m: 4 } };
+const UP = { plate: { n: '装甲改造', p: 2000 } };
+const DB = { item: ITEMS, wpn: WPN, arm: ARM, gun: GUN, mg: MG, up: UP };
+
+const EN = {
+  ant: { n: '沙漠巨蚁', hp: 42, atk: 30, def: 8, exp: 10, g: 18, spr: 'ant', msg: ['挥动大颚扑了上来！'] },
+  cactus: { n: '火炮仙人掌', hp: 60, atk: 38, def: 14, exp: 14, g: 26, spr: 'cactus', shot: 1, msg: ['射出了刺针炮弹！'] },
+  drone: { n: '侦察无人机', hp: 34, atk: 32, def: 6, exp: 13, g: 30, spr: 'drone', shot: 1, fly: 1, eva: .2, msg: ['用机枪扫射！'] },
+  biker: { n: '流氓飞车', hp: 95, atk: 54, def: 18, exp: 30, g: 62, spr: 'biker', msg: ['加速撞了过来！', '抡起铁链抽了过来！'] },
+  spg: { n: '自走炮', hp: 150, atk: 76, def: 36, exp: 46, g: 95, spr: 'spg', shot: 1, msg: ['的主炮开火了！'] },
+  acar: { n: '匪帮装甲车', hp: 170, atk: 86, def: 42, exp: 58, g: 130, spr: 'acar', shot: 1, msg: ['的机炮喷出了火舌！'] },
+  rat: { n: '变异鼠', hp: 34, atk: 26, def: 4, exp: 9, g: 14, spr: 'rat', msg: ['扑上来撕咬！'] },
+  slime: { n: '酸液软泥', hp: 52, atk: 32, def: 10, exp: 13, g: 22, spr: 'slime', msg: ['喷出了酸液！'] },
+  crab: {
+    n: '铁甲巨蟹', hp: 360, atk: 44, def: 20, exp: 160, g: 400, spr: 'crab', msg: ['挥下了巨钳！'],
+    ai(e) { if (e.turn % 3 === 0) { e.st.def = 36; return { skip: 1, msg: '缩进了硬壳里！' }; } e.st.def = 0; return null; }
+  },
+  cannon: {
+    n: '巨炮', hp: 820, atk: 100, def: 45, exp: 420, g: 0, spr: 'cannon', shot: 1, msg: ['的炮弹呼啸而来！'],
+    ai(e) {
+      if (e.st.charged) { e.st.charged = 0; return { mult: 2.0, shot: 1, big: 1, msg: '的巨型炮弹轰了过来！！' }; }
+      if (e.turn % 3 === 0) { e.st.charged = 1; return { skip: 1, sfx: 'charge', msg: '正在装填巨型炮弹……' }; }
+      return null;
+    }
+  },
+  shark: {
+    n: '沙鲨', hp: 1250, atk: 105, def: 35, exp: 950, g: 0, spr: 'shark', msg: ['甩动尾鳍抽了过来！'],
+    ai(e) {
+      if (e.st.hidden) { e.st.hidden = 0; return { mult: 1.7, big: 1, msg: '从沙中跃出，一口咬下！' }; }
+      if (e.turn % 3 === 2) { e.st.hidden = 1; return { skip: 1, sfx: 'miss', msg: '潜入了沙中！' }; }
+      return null;
+    }
+  },
+  mane: {
+    n: '黑鬃', hp: 2000, atk: 120, def: 55, exp: 0, g: 0, spr: 'mane', sc: 2, shot: 1,
+    ai(e) {
+      if (!e.st.rage && e.hp < e.d.hp / 2) { e.st.rage = 1; e.st.atk = 1.3; return { skip: 1, sfx: 'engine', msg: '的引擎发出咆哮——过载运转！' }; }
+      if (!e.st.fix && e.hp < e.d.hp * .3) { e.st.fix = 1; return { heal: 300, msg: '启动了应急修复装置！' }; }
+      if (e.turn % 2 === 0) return { mult: .6, hits: 2, shot: 1, msg: '的双联机炮横扫过来！' };
+      return { mult: 1.15, shot: 1, big: 1, msg: '的 155mm 主炮开火了！' };
+    }
+  }
+};
+const GROUPS = {
+  w1: [['ant'], ['ant', 'ant'], ['cactus'], ['ant', 'cactus'], ['drone'], ['drone', 'ant'], ['ant', 'ant', 'ant'], ['cactus', 'cactus']],
+  w2: [['biker'], ['biker', 'biker'], ['spg'], ['drone', 'drone', 'biker'], ['spg', 'biker'], ['cactus', 'cactus', 'drone'], ['biker', 'ant', 'ant']],
+  w3: [['acar'], ['acar', 'biker'], ['spg', 'spg'], ['acar', 'acar'], ['biker', 'biker', 'biker'], ['acar', 'spg']],
+  cave: [['rat'], ['rat', 'rat'], ['slime'], ['rat', 'slime'], ['slime', 'slime'], ['rat', 'rat', 'rat']]
+};
+const BOUNTY = [
+  { id: 'cannon', n: '巨炮', g: 3000, d: '盘踞在东边山口的无人炮台。每隔几轮就会装填一发巨型炮弹。' },
+  { id: 'shark', n: '沙鲨', g: 6000, d: '游弋于东南大沙漠的改造生物。潜入沙中时任何炮弹都打不中它。' },
+  { id: 'mane', n: '黑鬃', g: 12000, d: '恶党戈麦斯的左右手。驾驶一辆漆黑的重型战车，据守东北的据点。' }
+];
+
+/* ---------- 游戏状态 ---------- */
+let G = null;
+const SAVE_KEY = 'redwolf_gaiden_v1';
+function newGame() {
+  G = {
+    map: 'world', x: 10, y: 33, dir: 'down', gold: 1000, flags: {}, chests: {}, steps: 0, enc: 14, ret: { x: 10, y: 33 },
+    hero: { lv: 18, exp: 0, hp: 210, mhp: 210, atk: 30, def: 20, wpn: 'revolver', arm: 'jacket' },
+    tank: { sp: 400, msp: 400, def: 30, gun: 'g88', ammo: 16, mg: 'm77', se: 'rocket', seAmmo: 4, brk: false },
+    inv: { cap: 5, pack: 1, kit: 1 }
+  };
+}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); return true; } catch (e) { return false; } }
+function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+const needExp = lv => 40 + (lv - 18) * 28;
+
+/* ---------- 地图 ---------- */
+const MAPS = {};
+let MINI = null;
+function mapFromAscii(id, rows, legend, o) {
+  const h = rows.length, w = rows[0].length, t = new Uint8Array(w * h), marks = {};
+  rows.forEach((r, y) => {
+    if (r.length !== w) console.warn('地图行宽不一致', id, y, r.length, w);
+    for (let x = 0; x < w; x++) {
+      const ch = r[x] || r[0], L = legend[ch];
+      if (L === undefined) { console.warn('未知图例', id, ch); continue; }
+      if (typeof L === 'number') t[y * w + x] = L; else { t[y * w + x] = L.t; (marks[ch] = marks[ch] || []).push({ x, y }); }
+    }
+  });
+  return MAPS[id] = Object.assign({ id, w, h, t, marks, ev: [] }, o);
+}
+function addEv(m, at, o) {
+  const p = typeof at === 'string' ? m.marks[at][0] : at;
+  const e = Object.assign({ x: p.x, y: p.y, hx: p.x, hy: p.y, mv: 0, mdx: 0, mdy: 0, dir: 'down' }, o);
+  m.ev.push(e); return e;
+}
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, h = (a, b) => hash2(a + s * 131, b - s * 57) / 4294967296;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+const fbm = (x, y, s) => vnoise(x / 7, y / 7, s) * .6 + vnoise(x / 3.1, y / 3.1, s + 1) * .3 + vnoise(x / 1.5, y / 1.5, s + 2) * .1;
+
+/* 大地图：噪声生成地形，再用“铺路”保证所有关键地点连通 */
+function buildWorld() {
+  const w = 64, h = 44, t = new Uint8Array(w * h), S = 3;
+  const set = (x, y, v) => { if (x > 0 && y > 0 && x < w - 1 && y < h - 1) t[y * w + x] = v; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = T.SAND; const n = fbm(x, y, S), m = fbm(x + 90, y + 40, S + 5), hh = hash2(x, y) % 100;
+    if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1 || n > 0.6) v = T.ROCK;
+    else if (n < 0.37) v = T.WATER;
+    else if (m > 0.56) v = hh < 9 ? T.TREE : T.GRASS;
+    else if (m < 0.43) v = T.DUNE;
+    else if (hh < 2) v = T.RUIN;
+    if (x >= 29 && x <= 31) v = T.ROCK;                 // 把大陆一分为二的山脉
+    t[y * w + x] = v;
+  }
+  const clear = (cx0, cy0, r, tile) => { for (let y = cy0 - r; y <= cy0 + r; y++) for (let x = cx0 - r; x <= cx0 + r; x++) if (tile !== undefined || SOLID[t[y * w + x]]) set(x, y, tile === undefined ? T.SAND : tile); };
+  const road = (x0, y0, x1, y1, tile) => {
+    let x = x0, y = y0, i = 0; set(x, y, tile);
+    while (x !== x1 || y !== y1) {
+      const dx = x1 - x, dy = y1 - y;
+      if (dx && (!dy || hash2(x * 3 + i, y * 5 + i) % (Math.abs(dx) + Math.abs(dy)) < Math.abs(dx))) x += Math.sign(dx); else y += Math.sign(dy);
+      set(x, y, tile); i++;
+    }
+  };
+  for (const [x, y] of [[10, 32], [22, 38], [42, 24], [56, 8]]) clear(x, y, 1);
+  clear(50, 34, 2, T.DUNE);
+  road(10, 33, 22, 37, T.ROAD); road(10, 33, 28, 20, T.ROAD);
+  for (let x = 28; x <= 32; x++) set(x, 20, T.ROAD);
+  road(32, 20, 42, 25, T.ROAD); road(42, 25, 56, 9, T.ROAD); road(42, 25, 50, 32, T.DUNE);
+  set(10, 32, T.TOWN); set(22, 38, T.CAVE); set(42, 24, T.TOWN); set(56, 8, T.FORT);
+  const m = MAPS.world = {
+    id: 'world', name: '荒野', w, h, t, marks: {}, ev: [], bgm: 'field', tank: true, bgk: 'day', out: T.ROCK,
+    enc: { a: 11, b: 24, zone: (x, y) => x < 30 ? 'w1' : (x > 47 && y < 17) ? 'w3' : 'w2' }
+  };
+  MINI = mk(w, h, g => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) P.r(g, x, y, 1, 1, MINI_COL[t[y * w + x]]); });
+  addEv(m, { x: 10, y: 32 }, { solid: true, bump: () => goMap('lado') });
+  addEv(m, { x: 22, y: 38 }, { solid: true, bump: () => goMap('cave') });
+  addEv(m, { x: 42, y: 24 }, { solid: true, bump: () => goMap('bobu') });
+  addEv(m, { x: 56, y: 8 }, { solid: true, bump: fortGate });
+  addEv(m, { x: 30, y: 20 }, { spr: 'cannonW', solid: true, show: () => !G.flags.cannon, bump: fightCannon });
+  addEv(m, { x: 50, y: 34 }, { spr: 'fin', solid: true, show: () => !G.flags.shark, bump: fightShark });
+}
+
+function buildMaps() {
+  buildWorld();
+  const mark = t => ({ t });
+  const TL = { f: T.FENCE, '.': T.DIRT, ',': T.PAVE, '^': T.ROOF, '#': T.WALL, t: T.DTREE, b: T.BARREL, x: mark(T.PAVE), S: mark(T.PAVE) };
+  for (const c of 'PABCEK') TL[c] = mark(T.DIRT);
+  for (const c of '123456') TL[c] = mark(T.DOOR);
+  const door = (m, k, label, fn) => addEv(m, k, { solid: true, label, bump: fn });
+  const exits = m => m.marks.x.forEach(p => addEv(m, p, { step: leaveToWorld }));
+  const parked = m => addEv(m, 'P', { spr: 'tank', solid: true, talk: () => say('红狼战车。\n引擎盖还是热的。') });
+
+  /* ===== 拉多镇 ===== */
+  let m = mapFromAscii('lado', [
+    'ffffffffffffffffffffffff',
+    'f......................f',
+    'f.^^^^...^^^^...^^^^^..f',
+    'f.^^^^...^^^^...^^^^^..f',
+    'f.#1##...#2##...##3##..f',
+    'f......A...............f',
+    'f,,,,,,,,,,,,,,,,,,,,,,f',
+    'f....t..,......B....b..f',
+    'f.^^^^..,.^^^^..^^^^^..f',
+    'f.^^^^..,.^^^^..^^^^^..f',
+    'f.#4##..,.#5##..##6##..f',
+    'f.......,.....C.....K..f',
+    'f..b....,..........E...f',
+    'f.......,..t...........f',
+    'f.....P.,..............f',
+    'f.......S..............f',
+    'fffffff.,.ffffffffffffff',
+    'fffffffxxxffffffffffffff'
+  ], TL, { name: '拉多镇', bgm: 'town', out: T.SAND });
+  exits(m); parked(m);
+  door(m, '1', '旅馆', () => inn('旅馆老板', 30));
+  door(m, '2', '道具', () => shop('道具店', '要出远门吗？备足了再走。', [['item', 'cap'], ['item', 'cap2'], ['item', 'pack'], ['item', 'kit'], ['item', 'smoke']]));
+  door(m, '3', '猎人办事处', office);
+  door(m, '4', '武器', () => shop('武器店', '荒野上，能信的只有枪。', [['wpn', 'shotgun'], ['arm', 'vest']]));
+  door(m, '5', '战车装备', () => shop('战车装备店', '好漂亮的红色战车……要换点硬家伙吗？', [['gun', 'g105'], ['mg', 'vulcan']]));
+  door(m, '6', '修理', ladoGarage);
+  addEv(m, 'A', {
+    spr: 'woman', solid: true, wander: 1, talk: async () => {
+      await say('半个月前，一伙开着改装车的恶棍从镇外经过。\n车上绑着一个系着红色发带的姑娘……', '镇上的女人');
+      await say('他们往东边的山口去了。可怜的孩子。', '镇上的女人');
+      if (!G.flags.heard) { G.flags.heard = 1; await say('…………妮娜。', '红狼'); }
+    }
+  });
+  addEv(m, 'B', { spr: 'old', solid: true, talk: () => say(['大破坏那天，天空烧了七天七夜。', '听说那是一台叫「诺亚」的电脑干的好事……\n你信吗，年轻人？'], '老人') });
+  addEv(m, 'C', {
+    spr: 'drunk', solid: true, wander: 1,
+    talk: () => say(G.flags.cannon ? '巨炮被干掉了！？嗝……我一定是喝多了。' : ['东边的山口？别想了！\n那儿趴着一门「巨炮」，过路的战车全被轰成了废铁。', '赏金 3000G 呢……嗝。\n它每开几炮就要装填一发大的，挨上一发可就完了。'], '醉汉')
+  });
+  addEv(m, 'E', { spr: 'dog', solid: true, wander: 1, talk: async () => { Snd.sfx('blip'); await say('汪！汪汪！'); } });
+  addEv(m, 'K', {
+    spr: 'kid', solid: true, show: () => G.flags.crab,
+    talk: () => say(['红狼大叔！我决定了，总有一天我也要成为怪物猎人！', '老爸说要和我断绝父子关系……\n哼，管他呢！'], '少年')
+  });
+
+  /* ===== 波布镇 ===== */
+  m = mapFromAscii('bobu', [
+    'ffffffffffffffffffffffff',
+    'f......................f',
+    'f..^^^^^....^^^^..^^^^.f',
+    'f..^^^^^....^^^^..^^^^.f',
+    'f..##1##....#2##..#3##.f',
+    'f.........A............f',
+    'f,,,,,,,,,,,,,,,,,,,,,,f',
+    'f...b......,.....B.....f',
+    'f.^^^^.....,..^^^^^....f',
+    'f.^^^^.....,..^^^^^....f',
+    'f.#4##.....,..##5##....f',
+    'f......C...,...........f',
+    'f..........,......t....f',
+    'f...t......,...E.......f',
+    'f........P.,...........f',
+    'f..........S...........f',
+    'ffffffffff.,.fffffffffff',
+    'ffffffffffxxxfffffffffff'
+  ], TL, { name: '波布镇', bgm: 'town', out: T.SAND });
+  exits(m); parked(m);
+  door(m, '1', '旅馆', () => inn('旅馆老板娘', 60));
+  door(m, '2', '杂货', () => shop('杂货店', '从胶囊到步枪，应有尽有。', [['item', 'cap'], ['item', 'cap2'], ['item', 'pack'], ['item', 'kit'], ['item', 'smoke'], ['wpn', 'rifle'], ['arm', 'combat']]));
+  door(m, '3', '酒吧', bar);
+  door(m, '4', '战车装备', () => shop('战车装备店', '这一带的匪帮可不好惹。舍得花钱才能活命。', [['gun', 'g125'], ['mg', 'twin'], ['up', 'plate']]));
+  door(m, '5', '修理', bobuGarage);
+  addEv(m, 'A', { spr: 'hunter', solid: true, talk: () => say(['沙鲨那畜生会潜进沙子里。\n那时候开炮纯属浪费弹药。', '等它浮上来咬你的那一下——再狠狠地还回去。'], '老猎人') });
+  addEv(m, 'B', { spr: 'girl', solid: true, wander: 1, talk: () => say('大叔的战车好红呀！\n像夕阳一样！', '小女孩') });
+  addEv(m, 'C', { spr: 'man', solid: true, wander: 1, talk: () => say(['东北方向那座据点，是戈麦斯一伙的老巢。', '铁门厚得吓人，普通炮弹连个坑都打不出来。'], '镇民') });
+  addEv(m, 'E', { spr: 'woman', solid: true, talk: () => say('战车的装甲片掉光了以后，炮弹可就直接招呼到人身上了。\n记得多带几个装甲包。', '镇上的女人') });
+
+  /* ===== 拉多南洞（徒步） ===== */
+  const CL = { '#': T.CWALL, '.': T.FLOOR, x: mark(T.EXIT), S: mark(T.FLOOR), c: mark(T.FLOOR), B: mark(T.FLOOR), k: mark(T.FLOOR), e: mark(T.FLOOR) };
+  m = mapFromAscii('cave', [
+    '########################',
+    '#....#########.........#',
+    '#.##.#########.#c#####.#',
+    '#.##...........#######.#',
+    '#.####.###############.#',
+    '#.####.####......#####.#',
+    '#c####.####..B.k.#####.#',
+    '######.####......#####.#',
+    '######.#######e#######.#',
+    '#......#######.#######.#',
+    '#.############.........#',
+    '#.############.#########',
+    '#.....########.#########',
+    '#####.########.....c####',
+    '#####.##################',
+    '#####..........#########',
+    '##############.#########',
+    '############.....#######',
+    '############..S..#######',
+    '##############x#########'
+  ], CL, { name: '拉多南洞', bgm: 'dungeon', out: T.CWALL, bgk: 'cave', enc: { a: 9, b: 18, zone: () => 'cave' } });
+  exits(m);
+  [['item', 'cap', 3], ['gold', 600], ['item', 'pack', 2]].forEach((c, i) => chest(m, m.marks.c[i], 'cave' + i, c));
+  addEv(m, 'B', { spr: 'crabW', solid: true, show: () => !G.flags.crab });
+  addEv(m, 'k', { spr: 'kid', solid: true, dir: 'left', show: () => !G.flags.kidHome });
+  addEv(m, 'e', { show: () => !G.flags.crab, step: caveBoss });
+
+  /* ===== 戈麦斯匪帮据点（战车可入） ===== */
+  const FL = { '#': T.MWALL, '.': T.METAL, o: T.CRATE, x: mark(T.MEXIT), S: mark(T.METAL), c: mark(T.METAL), B: mark(T.METAL), N: mark(T.METAL), e: mark(T.METAL) };
+  m = mapFromAscii('fort', [
+    '########################',
+    '#######....N....########',
+    '#######.........########',
+    '#######....B....########',
+    '#######....e....########',
+    '###########.############',
+    '#c.....o.......o......c#',
+    '#......................#',
+    '#..####..######..####..#',
+    '#..####..######..####..#',
+    '#......................#',
+    '#.oo......oo......oo...#',
+    '#......................#',
+    '####.####......####.####',
+    '#......................#',
+    '#.o........S.........o.#',
+    '###########.############',
+    '###########x############'
+  ], FL, { name: '匪帮据点', bgm: 'dungeon', out: T.MWALL, bgk: 'fort', tank: true, enc: { a: 10, b: 18, zone: () => 'w3' } });
+  exits(m);
+  chest(m, m.marks.c[0], 'fort0', ['item', 'cap2', 3]); chest(m, m.marks.c[1], 'fort1', ['gold', 2000]);
+  addEv(m, 'B', { spr: 'maneW', solid: true, show: () => !G.flags.mane });
+  addEv(m, 'e', { show: () => !G.flags.mane, step: fortBoss });
+  addEv(m, 'N', { spr: 'cell', solid: true, talk: cellScene });
+}
+function chest(m, p, id, c) {
+  addEv(m, p, {
+    solid: true, chest: id, talk: async () => {
+      if (G.chests[id]) return say('箱子是空的。');
+      G.chests[id] = 1; Snd.sfx('chest');
+      if (c[0] === 'gold') { G.gold += c[1]; await say(`打开了箱子。\n得到了 ${c[1]} G！`); }
+      else { G.inv[c[1]] = (G.inv[c[1]] || 0) + c[2]; await say(`打开了箱子。\n得到了 ${ITEMS[c[1]].n} ×${c[2]}！`); }
+    }
+  });
+}
+async function goMap(id) {
+  Snd.sfx('door'); G.ret = { x: G.x, y: G.y };
+  await fadeOut(10); const s = MAPS[id].marks.S[0]; Field.enter(id, s.x, s.y, 'up'); await fadeIn(10);
+}
+async function leaveToWorld() { Snd.sfx('door'); await fadeOut(10); Field.enter('world', G.ret.x, G.ret.y, 'down'); await fadeIn(10); }
+
+/* ---------- 探索场景 ---------- */
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
+function drawSet(set, dir, fr, x, y) {
+  if (set.d) { const k = dir === 'up' ? 'u' : dir === 'down' ? 'd' : 's'; R.spr(set[k][fr & 1], x, y, dir === 'right'); }
+  else if (Array.isArray(set)) R.spr(set[(FR >> 4) % set.length], x, y);
+  else R.spr(set, x, y);
+}
+const Field = {
+  m: null, mv: 0, mdx: 0, mdy: 0, banner: 0,
+  enter(id, x, y, dir) {
+    const m = MAPS[id]; this.m = m; G.map = id; G.x = x; G.y = y; if (dir) G.dir = dir;
+    this.mv = 0; this.banner = 140; if (m.enc) G.enc = ri(m.enc.a, m.enc.b);
+    for (const e of m.ev) { e.x = e.hx; e.y = e.hy; e.mv = 0; }
+    Snd.bgm(m.bgm);
+  },
+  vis(e) { return !e.show || !!e.show(); },
+  evAt(x, y) { for (const e of this.m.ev) if (e.x === x && e.y === y && this.vis(e)) return e; return null; },
+  solid(x, y) {
+    const m = this.m; if (x < 0 || y < 0 || x >= m.w || y >= m.h) return true;
+    if (SOLID[m.t[y * m.w + x]]) return true;
+    const e = this.evAt(x, y); return !!(e && e.solid);
+  },
+  update() {
+    if (this.mv > 0) return;
+    if (In.hit.b) { run(mainMenu); return; }
+    if (In.hit.a) {
+      const [dx, dy] = DIRS[G.dir], e = this.evAt(G.x + dx, G.y + dy);
+      if (e && (e.talk || e.bump)) { if (e.spr && SPR[e.spr].d && e.spr !== 'tank') e.dir = OPP[G.dir]; run(() => (e.talk || e.bump)(e)); }
+      return;
+    }
+    for (const d of ['up', 'down', 'left', 'right']) if (In.down[d]) {
+      G.dir = d; const [dx, dy] = DIRS[d], tx = G.x + dx, ty = G.y + dy, e = this.evAt(tx, ty);
+      if (e && e.bump) { if (In.hit[d] || !this.justBumped) { this.justBumped = true; run(() => e.bump(e)); } return; }
+      this.justBumped = false;
+      if (!this.solid(tx, ty)) { G.x = tx; G.y = ty; this.mv = 8; this.mdx = dx; this.mdy = dy; }
+      return;
+    }
+    this.justBumped = false;
+  },
+  arrive() {
+    G.steps++; const m = this.m, e = this.evAt(G.x, G.y);
+    if (e && e.step) { run(() => e.step(e)); return; }
+    if (m.enc) {
+      G.enc -= m.t[G.y * m.w + G.x] === T.ROAD ? 0.4 : 1;
+      if (G.enc <= 0) { G.enc = ri(m.enc.a, m.enc.b); const z = m.enc.zone(G.x, G.y); if (z) run(() => randomBattle(z)); }
+    }
+  },
+  tick() {
+    if (this.mv > 0 && --this.mv === 0) this.arrive();
+    if (this.banner > 0) this.banner--;
+    const m = this.m; if (!m) return;
+    for (const e of m.ev) {
+      if (e.mv > 0) { e.mv--; continue; }
+      if (!e.wander || busy || ui.length || rnd() > 0.012 || !this.vis(e)) continue;
+      const d = pick(['up', 'down', 'left', 'right']), [dx, dy] = DIRS[d], tx = e.x + dx, ty = e.y + dy;
+      if (Math.abs(tx - e.hx) > 2 || Math.abs(ty - e.hy) > 2 || m.t[ty * m.w + tx] !== T.DIRT || this.evAt(tx, ty) || (tx === G.x && ty === G.y)) continue;
+      e.dir = d; e.x = tx; e.y = ty; e.mv = 16; e.mdx = dx; e.mdy = dy;
+    }
+  },
+  draw() {
+    const m = this.m, px = G.x * 16 - this.mdx * this.mv * 2, py = G.y * 16 - this.mdy * this.mv * 2;
+    let cx0 = clamp(px - 152, 0, m.w * 16 - 320), cy0 = clamp(py - 112, 0, m.h * 16 - 240);
+    const x0 = Math.floor(cx0 / 16), y0 = Math.floor(cy0 / 16);
+    for (let ty = y0; ty <= y0 + 15; ty++) for (let tx = x0; tx <= x0 + 20; tx++) {
+      const id = (tx < 0 || ty < 0 || tx >= m.w || ty >= m.h) ? m.out : m.t[ty * m.w + tx];
+      let im = TILE[id]; if (Array.isArray(im)) im = im[(FR >> 5) % im.length];
+      R.spr(im, tx * 16 - cx0, ty * 16 - cy0);
+    }
+    const list = [];
+    for (const e of m.ev) {
+      if (!this.vis(e)) continue;
+      const key = e.chest ? (G.chests[e.chest] ? 'chestO' : 'chest') : e.spr; if (!key) continue;
+      list.push({ y: e.y * 16 - e.mdy * e.mv, x: e.x * 16 - e.mdx * e.mv, set: SPR[key], dir: e.dir, fr: e.mv > 0 ? (e.mv >> 3) : 0 });
+    }
+    list.push({ y: py, x: px, set: m.tank ? SPR.tank : SPR.wolf, dir: G.dir, fr: this.mv > 0 ? (this.mv >> 2) & 1 : 0, me: 1 });
+    list.sort((a, b) => a.y - b.y || (a.me ? 1 : -1));
+    for (const o of list) drawSet(o.set, o.dir, o.fr, o.x - cx0, o.y - cy0 - (o.set === SPR.tank || o.set === SPR.maneW || !o.set.d ? 0 : 3));
+    for (const e of m.ev) if (e.label) {
+      const w = R.tw(e.label, 8) + 6, x = e.x * 16 + 8 - cx0, y = e.y * 16 - 13 - cy0;
+      R.rect(x - w / 2 - 1, y - 1, w + 2, 12, '#1a1008'); R.rect(x - w / 2, y, w, 10, '#5a3a20'); R.text(e.label, x, y + 0.5, '#ffe8a0', { size: 8, align: 'center' });
+    }
+    if (this.banner > 0 && !ui.length) {
+      const w = R.tw(m.name) + 28, a = Math.min(1, this.banner / 20);
+      if (a >= 1 || (FR & 1)) { R.win(160 - w / 2, 8, w, 24); R.text(m.name, 160, 13.5, '#fff', { align: 'center' }); }
+    }
+  }
+};
+/* =====================================================================
+ *  05 战斗：回合制、战车 / 徒步两套指令、赏金首专属 AI、粒子特效
+ * ===================================================================== */
+let Bt = null;
+const SLOTS = { 1: [[96, 130]], 2: [[60, 108], [134, 134]], 3: [[46, 106], [112, 134], [170, 108]], 4: [[38, 106], [92, 134], [144, 104], [196, 132]] };
+const PX = 272, PY = 112;
+
+function fxAdd(life, draw) { Bt.fx.push({ t: 0, life, draw }); }
+function boom(x, y, n) {
+  const ps = [];
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.283, s = .4 + rnd() * 2.4; ps.push([Math.cos(a) * s, Math.sin(a) * s - .6, pick(['#fff', '#ffe060', '#ff9030', '#e03818', '#6a6a6a']), 1 + ri(0, 2)]); }
+  const R0 = Math.min(24, 6 + n);
+  fxAdd(28, t => {
+    if (t < 7) { const r = Math.round(R0 * (.4 + t / 9)), c = t < 3 ? '#fff' : t < 5 ? '#ffe060' : '#ff9030'; R.rect(x - r, y - r / 2, r * 2, r, c); R.rect(x - r / 2, y - r, r, r * 2, c); R.rect(x - r * .8, y - r * .8, r * 1.6, r * 1.6, c); }
+    for (const p of ps) { const s = Math.max(1, p[3] + 1 - (t >> 3)); R.rect(x + p[0] * t, y + p[1] * t + t * t * .04, s, s, p[2]); }
+  });
+}
+function num(x, y, v, c) { fxAdd(48, t => R.text(String(v), x, y - Math.min(t, 12) * 1.3, c, { align: 'center', size: 13, bold: 1, stroke: '#000', sw: 3, alpha: t > 38 ? (48 - t) / 10 : 1 })); }
+function shell(x0, y0, x1, y1, n, c, big) {
+  fxAdd(n, t => {
+    const k = t / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - Math.sin(k * 3.14) * (big ? 14 : 5), s = big ? 3 : 2;
+    R.rect(x - s, y - s / 2, s * 2 + 1, s + 1, c); R.rect(x1 > x0 ? x - s - 5 : x + s + 1, y, 5, 1, '#fff');
+  });
+  return wait(n);
+}
+function muzzle(x, y) { fxAdd(6, t => { const r = 7 - t; R.rect(x - r * 2, y - r / 2, r * 2, r, '#fff'); R.rect(x - r, y - r, r, r * 2, '#ffe060'); }); }
+function tracer(x0, y0, x1, y1) { fxAdd(18, t => { for (let j = 0; j < 3; j++) { const k = ((t * 2 + j * 5) % 18) / 18; R.rect(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 4, 1, '#ffe060'); } }); }
+function rocket(x0, y0, x1, y1, n) {
+  const at = k => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * 3.14) * 42];
+  fxAdd(n, t => {
+    const k = t / n, [x, y] = at(k); R.rect(x - 2, y - 1, 5, 3, '#f0f0f0'); R.rect(x + 3, y, 3, 1, '#ff9030');
+    for (let j = 1; j < 6; j++) { const [xx, yy] = at(Math.max(0, k - j * .05)); R.rect(xx, yy, 2, 2, j < 3 ? '#c8c8c8' : '#8a8a8a'); }
+  });
+}
+function bmsg(t, n) { Bt.msg = t; return wait(n || 36); }
+
+const BattleScene = {
+  update() { },
+  tick() {
+    const b = Bt; if (!b) return;
+    if (b.recoil > 0) b.recoil--; if (b.pfl > 0) b.pfl--;
+    for (const e of b.en) { if (e.flash > 0) e.flash--; if (e.dead && e.alpha > 0) e.alpha -= 0.06; }
+    b.fx = b.fx.filter(f => ++f.t < f.life);
+  },
+  draw() {
+    const b = Bt; if (!b) return;
+    R.spr(b.bg, 0, 0); R.rect(0, 156, 320, 84, '#000');
+    for (const e of [...b.en].sort((a, c) => a.y - c.y)) {
+      if (e.alpha <= 0) continue;
+      if (e.st.hidden) { R.rect(e.x - 26, e.y - 5, 52, 3, '#f0d898'); R.rect(e.x - 18, e.y - 2, 36, 2, '#b98d48'); R.spr(SPR.fin[(FR >> 4) & 1], e.x - 16 + Math.round(Math.sin(FR / 20) * 14), e.y - 32, false, 2); continue; }
+      const y = e.y - e.h + (e.d.fly ? Math.round(Math.sin(FR / 14 + e.x) * 3) - 12 : (((FR >> 4) + (e.x >> 4)) & 1)), x = e.x - e.w / 2 + e.ox + (e.flash > 0 ? ri(-1, 1) : 0);
+      if (!e.dead) R.rect(e.x - e.w / 2 + 4, e.y - 2, e.w - 8, 3, 'rgba(0,0,0,.28)');
+      R.spr((e.flash > 0 && (e.flash & 2)) ? e.imw : e.im, x, y, false, e.sc, e.alpha);
+    }
+    const sh = b.pfl > 0 && (b.pfl & 2);
+    if (b.tank) { R.rect(248, 128, 48, 3, 'rgba(0,0,0,.28)'); R.spr(sh ? SPRW.ptank : SPR.ptank, 244 + b.recoil, 96 + ((FR >> 3) & 1 ? 0 : 0)); }
+    else { R.rect(266, 129, 30, 3, 'rgba(0,0,0,.28)'); R.spr(sh ? SPRW.wolfS : SPR.wolf.s[0], 264 + (b.recoil >> 1), 98, false, 2); }
+    for (const f of b.fx) f.draw(f.t);
+    if (b.cursor) { const e = b.cursor; R.text('▼', e.x, e.y - e.h - 16 + ((FR >> 3) & 1) * 2, '#fff', { size: 11, align: 'center', stroke: '#000', sw: 3 }); }
+    R.win(8, 158, 102, 80); R.win(112, 158, 200, 80);
+    drawBattleStatus();
+    if (b.msg) { R.win(8, 4, 304, 26); R.text(b.msg, 160, 10.5, '#fff', { align: 'center' }); }
+  }
+};
+function bar2(x, y, w, v, m, c) { R.rect(x, y, w, 2, '#333'); R.rect(x, y, Math.round(w * clamp(v / m, 0, 1)), 2, c); }
+function drawBattleStatus() {
+  const h = G.hero, t = G.tank, x = 122, xr = 302, low = h.hp < h.mhp * .3;
+  R.text('红狼', x, 165, '#ff6050'); R.text('Lv' + h.lv, x + 30, 167, '#aaa', { size: 9 });
+  R.text(`HP ${h.hp}/${h.mhp}`, xr, 165, low ? '#ff5040' : '#fff', { align: 'right' }); bar2(x, 180, 180, h.hp, h.mhp, low ? '#ff5040' : '#60e070');
+  if (Bt.tank) {
+    R.text('红狼战车', x, 184, '#ffd040'); R.text(`SP ${t.sp}/${t.msp}`, xr, 184, t.sp <= 0 ? '#ff5040' : '#fff', { align: 'right' }); bar2(x, 199, 180, t.sp, t.msp, '#ffd040');
+    R.text(GUN[t.gun].n, x, 203, t.brk ? '#ff5040' : '#d8d8d8'); R.text(t.brk ? '破损' : `${t.ammo}/${GUN[t.gun].m}`, xr, 203, t.brk ? '#ff5040' : '#d8d8d8', { align: 'right' });
+    R.text(SE[t.se].n, x, 218, '#d8d8d8'); R.text(`${t.seAmmo}/${SE[t.se].m}`, xr, 218, '#d8d8d8', { align: 'right' });
+  } else {
+    R.text('武器', x, 188, '#aaa'); R.text(WPN[h.wpn].n, xr, 188, '#d8d8d8', { align: 'right' });
+    R.text('防具', x, 206, '#aaa'); R.text(ARM[h.arm].n, xr, 206, '#d8d8d8', { align: 'right' });
+    if (Bt.guard) R.text('防御中', x, 221, '#80c0ff', { size: 10 });
+  }
+}
+
+function pickTarget() {
+  const al = Bt.en.filter(e => !e.dead).sort((a, b) => a.x - b.x);
+  if (al.length === 1) return Promise.resolve(al[0]);
+  return new Promise(res => {
+    let i = 0; Bt.cursor = al[0];
+    const done = v => { closeW(w); Bt.cursor = null; res(v); };
+    const w = {
+      update() {
+        if (In.rep('left') || In.rep('up')) { i = (i + al.length - 1) % al.length; Snd.sfx('cur'); }
+        if (In.rep('right') || In.rep('down')) { i = (i + 1) % al.length; Snd.sfx('cur'); }
+        Bt.cursor = al[i];
+        if (In.hit.a) { Snd.sfx('ok'); done(al[i]); } else if (In.hit.b) { Snd.sfx('cancel'); done(null); }
+      },
+      draw() { R.win(8, 158, 102, 80); R.text('目标', 18, 167, '#ffd040'); wrapText(al[i].name, 82).forEach((l, k) => R.text(l, 18, 185 + k * 15)); }
+    };
+    ui.push(w);
+  });
+}
+async function itemMenu(inB) {
+  const ids = Object.keys(ITEMS).filter(id => (G.inv[id] || 0) > 0);
+  if (!ids.length) { if (inB) { await bmsg('没有可用的道具。', 40); Bt.msg = ''; } else await say('没有道具。'); return null; }
+  let cur = 0;
+  const pn = panel(() => { R.win(8, 204, 304, 30); R.text(ITEMS[ids[cur]].d, 18, 212, '#d8d8d8'); });
+  const i = await menu({ x: inB ? 100 : 96, y: inB ? 40 : 8, w: 170, items: ids.map(id => ({ t: ITEMS[id].n, r: '×' + G.inv[id] })), onSel: s => cur = s });
+  pn.close(); return i < 0 ? null : ids[i];
+}
+function useItem(id) {
+  const it = ITEMS[id], h = G.hero, t = G.tank, noTank = Bt ? !Bt.tank : G.map === 'cave';
+  if (it.heal) { if (h.hp >= h.mhp) return { ok: 0, msg: '红狼的 HP 是满的。' }; h.hp = Math.min(h.mhp, h.hp + it.heal); Snd.sfx('heal'); G.inv[id]--; return { ok: 1, msg: `使用了${it.n}。HP 恢复了！` }; }
+  if (it.sp) { if (noTank) return { ok: 0, msg: '战车不在身边。' }; if (t.sp >= t.msp) return { ok: 0, msg: '装甲片是满的。' }; t.sp = Math.min(t.msp, t.sp + it.sp); Snd.sfx('repair'); G.inv[id]--; return { ok: 1, msg: `使用了${it.n}。装甲片补充完毕！` }; }
+  if (it.fix) { if (noTank) return { ok: 0, msg: '战车不在身边。' }; if (!t.brk) return { ok: 0, msg: '主炮没有破损。' }; t.brk = false; Snd.sfx('repair'); G.inv[id]--; return { ok: 1, msg: '用修理工具修好了主炮！' }; }
+  return { ok: 0, msg: '现在用不上。' };
+}
+
+async function playerCommand(o) {
+  const t = G.tank;
+  for (; ;) {
+    Bt.msg = '';
+    const items = Bt.tank
+      ? [{ t: '主炮', r: t.brk ? '破损' : String(t.ammo), dis: t.brk || t.ammo <= 0 }, { t: '副炮', r: '∞' }, { t: 'S-E', r: String(t.seAmmo), dis: t.seAmmo <= 0 }, { t: '道具' }, { t: '逃跑' }]
+      : [{ t: '攻击' }, { t: '防御' }, { t: '道具' }, { t: '逃跑' }];
+    const i = await menu({ x: 8, y: 158, w: 102, h: 80, lh: 13, items, cancel: false, sel: Bt.last || 0 });
+    Bt.last = i;
+    const k = Bt.tank ? ['gun', 'mg', 'se', 'item', 'run'][i] : ['atk', 'def', 'item', 'run'][i];
+    if (k === 'gun' || k === 'atk') { const e = await pickTarget(); if (!e) continue; return { k, e }; }
+    if (k === 'item') { const id = await itemMenu(true); if (!id) continue; return { k, id }; }
+    if (k === 'run' && o.noRun) { Snd.sfx('no'); await bmsg('这家伙不会放你走的！', 40); continue; }
+    return { k };
+  }
+}
+function hit(e, atk, o) {
+  const x = e.x, y = e.y - e.h / 2;
+  if (e.st.hidden || (!o.sure && e.d.eva && rnd() < e.d.eva)) { num(x, e.y - e.h - 6, 'MISS', '#b0b0b0'); Snd.sfx('miss'); return; }
+  let d = Math.max(1, Math.round(atk * (.85 + rnd() * .3) - (e.d.def + (e.st.def || 0)) / 2)); const cr = rnd() < .08; if (cr) d = Math.round(d * 1.6);
+  e.hp -= d; e.flash = 12; boom(x, y, o.big ? 16 : 8); num(x, e.y - e.h - 6, (cr ? '会心 ' : '') + d, cr ? '#ff7050' : '#fff');
+  Snd.sfx(o.big ? 'boom' : 'hit'); if (o.big) FX.shake = 5;
+}
+async function reap() {
+  for (const e of Bt.en) if (!e.dead && e.hp <= 0) {
+    e.hp = 0; const big = e.w > 60;
+    if (big) { for (let i = 0; i < 5; i++) { boom(e.x + ri(-e.w / 3, e.w / 3), e.y - e.h / 2 + ri(-e.h / 3, e.h / 3), 16); Snd.sfx('boom'); FX.shake = 8; e.flash = 8; await wait(9); } FX.flash = 5; }
+    e.dead = true; Snd.sfx(big ? 'boom' : 'die'); boom(e.x, e.y - e.h / 2, big ? 40 : 18);
+    await bmsg(`打倒了${e.name}！`, big ? 70 : 26);
+  }
+}
+async function playerAct(a, o) {
+  const t = G.tank, h = G.hero, alive = () => Bt.en.filter(e => !e.dead);
+  if (a.k === 'gun') {
+    const g = GUN[t.gun]; t.ammo--; await bmsg(`红狼战车的${g.n}开火！`, 14);
+    Bt.recoil = 8; Snd.sfx('shot'); muzzle(242, 107); await shell(240, 107, a.e.x, a.e.y - a.e.h / 2, 9, '#fff0a0');
+    hit(a.e, g.a, { big: 1 }); await wait(26); await reap();
+  } else if (a.k === 'mg') {
+    const g = MG[t.mg]; await bmsg(`${g.n}向敌群扫射！`, 10);
+    Snd.sfx('mg'); Bt.recoil = 3; for (const e of alive()) tracer(262, 99, e.x, e.y - e.h / 2);
+    await wait(16); for (const e of alive()) hit(e, g.a, {}); await wait(26); await reap();
+  } else if (a.k === 'se') {
+    const s = SE[t.se]; t.seAmmo--; await bmsg(`${s.n}，齐射！！`, 16);
+    Snd.sfx('charge'); alive().forEach((e, i) => { rocket(266, 100, e.x, e.y - e.h / 2, 24); rocket(272, 98, e.x + 8, e.y - e.h / 2 - 6, 28); });
+    await wait(26); FX.shake = 12; FX.flash = 3; for (const e of alive()) hit(e, s.a, { big: 1, sure: 1 }); await wait(32); await reap();
+  } else if (a.k === 'atk') {
+    const w = WPN[h.wpn]; await bmsg(`红狼用${w.n}射击！`, 12);
+    Bt.recoil = 5; Snd.sfx('gun'); muzzle(264, 110); await shell(262, 110, a.e.x, a.e.y - a.e.h / 2, 5, '#fff');
+    hit(a.e, h.atk + w.a, {}); await wait(24); await reap();
+  } else if (a.k === 'def') {
+    Bt.guard = true; await bmsg('红狼压低身子，摆出防御的架势。', 30);
+  } else if (a.k === 'item') {
+    if (ITEMS[a.id].smoke) {
+      G.inv[a.id]--; Snd.sfx('miss');
+      if (o.noRun) await bmsg('烟幕一下子就被吹散了！', 44);
+      else { await bmsg('烟幕弹炸开了！红狼趁机脱身。', 50); return 'run'; }
+    } else { const r = useItem(a.id); if (!r.ok) Snd.sfx('no'); await bmsg(r.msg, 40); }
+  } else if (a.k === 'run') {
+    if (rnd() < 0.8) { Snd.sfx('miss'); await bmsg(Bt.tank ? '红狼战车全速脱离了战场！' : '红狼逃走了！', 45); return 'run'; }
+    await bmsg('没能甩掉敌人！', 40);
+  }
+  return Bt.en.every(e => e.dead) ? 'win' : null;
+}
+async function hurtPlayer(e, mult, big) {
+  const t = G.tank, h = G.hero, raw = e.d.atk * (e.st.atk || 1) * mult * (.85 + rnd() * .3);
+  Bt.pfl = 10; FX.shake = big ? 14 : 6; Snd.sfx(big ? 'boom' : 'hurt'); boom(PX, PY, big ? 18 : 8);
+  if (Bt.tank) {
+    const d = Math.max(1, Math.round(raw - t.def / 2));
+    if (t.sp > 0) {
+      const a = Math.min(t.sp, d); t.sp -= a; num(PX, 84, a, '#ffd040'); await wait(24);
+      if (t.sp <= 0) { Snd.sfx('alarm'); await bmsg('装甲片全部剥落了！', 46); }
+    } else {
+      const hd = Math.max(1, Math.round(d / 3)); h.hp = Math.max(0, h.hp - hd); num(PX, 84, hd, '#ff6050'); await wait(24);
+      if (h.hp > 0 && !t.brk && rnd() < .3) { t.brk = true; Snd.sfx('alarm'); await bmsg('主炮被打坏了！', 46); }
+    }
+  } else {
+    let d = Math.max(1, Math.round(raw - (h.def + ARM[h.arm].a) / 2)); if (Bt.guard) d = Math.ceil(d / 2);
+    h.hp = Math.max(0, h.hp - d); num(PX, 84, d, '#ff6050'); await wait(24);
+  }
+}
+async function enemyTurn(e) {
+  e.turn++; let a = e.d.ai ? e.d.ai(e) : null; if (!a) a = { msg: pick(e.d.msg) };
+  if (a.skip) { if (a.sfx) Snd.sfx(a.sfx); await bmsg(e.name + a.msg, 46); return; }
+  if (a.heal) { e.hp = Math.min(e.d.hp, e.hp + a.heal); Snd.sfx('repair'); num(e.x, e.y - e.h - 6, '+' + a.heal, '#70ff90'); await bmsg(e.name + a.msg, 50); return; }
+  await bmsg(e.name + a.msg, 16);
+  for (let k = 0; k < (a.hits || 1); k++) {
+    if (a.shot || e.d.shot) { Snd.sfx(a.big ? 'shot' : 'gun'); muzzle(e.x + e.w / 2 + 6, e.y - e.h * .62); await shell(e.x + e.w / 2 - 2, e.y - e.h * .62, PX, PY, a.big ? 11 : 7, a.big ? '#ff5030' : '#ffb060', a.big); }
+    else { for (let i = 0; i < 5; i++) { e.ox += 7; await wait(1); } for (let i = 0; i < 5; i++) { e.ox -= 7; await wait(1); } }
+    await hurtPlayer(e, a.mult || 1, a.big); if (G.hero.hp <= 0) return;
+  }
+}
+async function gainExp(n) {
+  const h = G.hero; h.exp += n;
+  while (h.exp >= needExp(h.lv)) {
+    h.exp -= needExp(h.lv); h.lv++; h.mhp += 14; h.hp = h.mhp; h.atk += 3; h.def += 2;
+    Snd.sfx('lvup'); await say(`红狼升到了 Lv ${h.lv}！\nHP、攻击、防御都提升了。`);
+  }
+}
+
+async function battle(ids, o) {
+  o = o || {};
+  const m = Field.m, prev = scene, cnt = {}, seen = {}; ids.forEach(i => cnt[i] = (cnt[i] || 0) + 1);
+  const en = ids.map((id, i) => {
+    const d = EN[id], im = SPR[d.spr], sc = d.sc || 1, [x, y] = SLOTS[ids.length][i]; seen[id] = (seen[id] || 0) + 1;
+    return { d, id, name: d.n + (cnt[id] > 1 ? 'ABCD'[seen[id] - 1] : ''), hp: d.hp, x, y, w: im.width * sc, h: im.height * sc, im, imw: SPRW[d.spr], sc, flash: 0, ox: 0, alpha: 1, dead: false, turn: 0, st: {} };
+  });
+  Snd.bgm(''); Snd.sfx('enc'); FX.flash = 5;
+  let wt = 0;
+  const wp = panel(() => { for (let i = 0; i < 15; i++) { const w = clamp((wt - i * .8) * 30, 0, 320); R.rect(i & 1 ? 0 : 320 - w, i * 16, w, 16, '#000'); } });
+  for (; wt < 26; wt++) await wait(1);
+  Bt = { en, tank: !!m.tank, bg: BG[m.bgk || 'day'], msg: '', fx: [], recoil: 0, pfl: 0, guard: false, cursor: null, last: 0 };
+  scene = BattleScene; FX.fade = 1; wp.close(); Snd.bgm(o.boss ? 'boss' : 'battle'); await fadeIn(10);
+  await bmsg(en.length > 1 ? '怪物们出现了！' : `${en[0].name}出现了！`, o.boss ? 70 : 40);
+  let res = null;
+  while (!res) {
+    const act = await playerCommand(o);
+    Bt.guard = false;
+    res = await playerAct(act, o);
+    if (res) break;
+    for (const e of en) { if (e.dead) continue; await enemyTurn(e); if (G.hero.hp <= 0) { res = 'lose'; break; } }
+  }
+  Bt.msg = '';
+  if (res === 'win') {
+    const exp = ids.reduce((s, i) => s + EN[i].exp, 0), gold = ids.reduce((s, i) => s + EN[i].g, 0);
+    Snd.bgm('win'); await wait(30);
+    if (exp || gold) { G.gold += gold; await say(`战斗胜利！\n获得了 ${exp} 点经验值和 ${gold} G。`); await gainExp(exp); }
+    else await say('战斗胜利！');
+    await fadeOut(10);
+  } else if (res === 'lose') {
+    Snd.bgm(''); Snd.sfx('die'); await bmsg('红狼倒下了……', 110); await fadeOut(40);
+  } else await fadeOut(10);
+  if (res === 'win' && o.onWin) o.onWin();
+  scene = prev; Bt = null;
+  if (res !== 'lose') { Snd.bgm(m.bgm); await fadeIn(10); }
+  return res;
+}
+async function randomBattle(zone) { if (await battle(pick(GROUPS[zone])) === 'lose') await revive(); }
+/* =====================================================================
+ *  06 设施 / 菜单 / 剧情脚本 / 标题与结局 / 启动
+ * ===================================================================== */
+function goldWin() { R.win(212, 8, 100, 40); R.text('所持金', 222, 15, '#9a9a9a', { size: 10 }); R.text(G.gold + ' G', 302, 28, '#ffd040', { align: 'right' }); }
+
+/* ---------- 商店 ---------- */
+async function shop(name, greet, list) {
+  Snd.sfx('door'); await say(greet, name);
+  const h = G.hero, t = G.tank; let sel = 0, cur = 0;
+  const curOf = kind => kind === 'wpn' ? WPN[h.wpn] : kind === 'arm' ? ARM[h.arm] : kind === 'gun' ? GUN[t.gun] : kind === 'mg' ? MG[t.mg] : null;
+  const owned = (kind, id) => kind === 'up' ? !!G.flags['up_' + id] : kind !== 'item' && curOf(kind) === DB[kind][id];
+  const info = k => {
+    const [kind, id] = list[k], d = DB[kind][id];
+    if (kind === 'item') return `${d.d}（持有 ${G.inv[id] || 0}）`;
+    if (kind === 'wpn') return `红狼的武器　攻击 ${WPN[h.wpn].a} → ${d.a}`;
+    if (kind === 'arm') return `红狼的防具　防御 ${ARM[h.arm].a} → ${d.a}`;
+    if (kind === 'gun') return `主炮　攻击 ${GUN[t.gun].a} → ${d.a}　弹舱 ${d.m} 发`;
+    if (kind === 'mg') return `副炮　攻击 ${MG[t.mg].a} → ${d.a}　弹药无限`;
+    return `加装装甲板。装甲片上限 ${t.msp} → ${t.msp + 200}`;
+  };
+  const pn = panel(() => { goldWin(); R.win(8, 204, 304, 30); R.text(info(cur), 18, 212, '#d8d8d8'); });
+  for (; ;) {
+    const items = list.map(([kind, id]) => { const d = DB[kind][id], o = owned(kind, id); return { t: d.n, r: o ? (kind === 'up' ? '已改造' : '装备中') : d.p + 'G', dis: o }; });
+    const i = await menu({ x: 8, y: 8, w: 196, title: name, items, sel, onSel: s => cur = s });
+    if (i < 0) break; sel = i;
+    const [kind, id] = list[i], d = DB[kind][id], old = curOf(kind);
+    if (old && old.a >= d.a) { Snd.sfx('no'); await say('你现在用的家伙比这个还强呢。', name); continue; }
+    if (G.gold < d.p) { Snd.sfx('no'); await say('钱不够啊，客人。', name); continue; }
+    if (kind === 'item') {
+      if ((G.inv[id] || 0) >= 99) { Snd.sfx('no'); continue; }
+      G.gold -= d.p; G.inv[id] = (G.inv[id] || 0) + 1; Snd.sfx('coin'); continue;
+    }
+    if (await ask(`${d.n}，${d.p}G。要买吗？`, ['买下', '算了'], name) !== 0) continue;
+    G.gold -= d.p; Snd.sfx('coin');
+    if (kind === 'up') { G.flags['up_' + id] = 1; t.msp += 200; t.sp = t.msp; Snd.sfx('repair'); await say(`装甲改造完成！\n装甲片上限提升到了 ${t.msp}。`, name); continue; }
+    const back = old.p >> 1; G.gold += back;
+    if (kind === 'wpn') h.wpn = id; else if (kind === 'arm') h.arm = id; else if (kind === 'mg') t.mg = id; else { t.gun = id; t.ammo = d.m; t.brk = false; }
+    await say(`换上了${d.n}！` + (back ? `\n旧的${old.n}折价 ${back}G 回收了。` : ''), name);
+  }
+  pn.close();
+}
+async function inn(name, price) {
+  Snd.sfx('door');
+  if (await ask(`住一晚 ${price}G。要休息吗？`, ['住下', '算了'], name) !== 0) return;
+  if (G.gold < price) { Snd.sfx('no'); return say('……没钱的话，可没有床给你睡。', name); }
+  G.gold -= price; Snd.bgm(''); await fadeOut(20);
+  G.hero.hp = G.hero.mhp; Snd.sfx('heal'); await wait(70);
+  const ok = save(); Snd.bgm(Field.m.bgm); await fadeIn(20);
+  await say('早上好。昨晚睡得还行吧？\n（体力完全恢复了。' + (ok ? '冒险已记录。）' : '）'), name);
+}
+async function garage(name) {
+  const t = G.tank, cost = Math.ceil((t.msp - t.sp) * .15) + (GUN[t.gun].m - t.ammo) * 4 + (SE[t.se].m - t.seAmmo) * 30 + (t.brk ? 80 : 0);
+  if (!cost) return say('你的战车状态好得很，没什么可修的。', name);
+  if (await ask(`补装甲、补弹药、修主炮，一共 ${cost}G。\n要整备吗？`, ['拜托了', '算了'], name) !== 0) return;
+  const pay = Math.min(G.gold, cost); G.gold -= pay;
+  t.sp = t.msp; t.ammo = GUN[t.gun].m; t.seAmmo = SE[t.se].m; t.brk = false; Snd.sfx('repair'); await wait(40);
+  await say(pay < cost ? '钱不够？……算了，猎人没了战车就是个死。\n这次算我的！' : '整备完毕！跟新的一样。', name);
+}
+async function ladoGarage() {
+  Snd.sfx('door'); const n = '修理店老板', t = G.tank;
+  if (!G.flags.crab) {
+    if (!G.flags.dadAsk) { G.flags.dadAsk = 1; await say(['我那个不成器的儿子，嚷嚷着要当什么怪物猎人，\n一大早就跑到南边的山洞去了。', '你要是顺路，替我把他拎回来。\n……我可不是担心他！'], n); }
+  } else if (!G.flags.dadReward) {
+    G.flags.dadReward = 1;
+    await say(['……那臭小子回来了，一身的泥。\n听说是你从螃蟹钳子底下把他捞出来的。', '我不会说谢谢。\n不过你这辆战车的装甲——我给你加厚一层。不收钱。'], n);
+    await fadeOut(12); Snd.sfx('repair'); await wait(50); t.msp += 200; t.sp = t.msp; await fadeIn(12);
+    await say(`红狼战车的装甲片上限提升到了 ${t.msp}！`);
+  }
+  await garage(n);
+}
+async function bobuGarage() {
+  Snd.sfx('door'); const n = '技师';
+  if (!G.flags.ap && !G.flags.techA) { G.flags.techA = 1; await say(['想进东北的那座据点？\n那扇铁门，得用「铁头弹」才打得穿。', '一个月前，有辆运弹车在东南的大沙漠里，\n被沙鲨连车带货一口吞了。……你懂我的意思吧？'], n); }
+  else if (G.flags.ap && !G.flags.gate && !G.flags.techB) { G.flags.techB = 1; await say('这、这是铁头弹！？从鲨鱼肚子里掏出来的？\n……把它推进主炮，那扇铁门就是一张纸。', n); }
+  await garage(n);
+}
+async function payBounty(name) {
+  for (const b of BOUNTY) if (G.flags[b.id] && !G.flags['paid_' + b.id]) {
+    G.flags['paid_' + b.id] = 1; G.gold += b.g; Snd.sfx('lvup');
+    await say(`讨伐「${b.n}」的赏金，${b.g}G！\n拿好了，猎人。`, name);
+  }
+}
+async function office() {
+  Snd.sfx('door'); const n = '办事处职员';
+  await payBounty(n);
+  while (await ask('这里是猎人办事处。\n赏金首的情报都贴在墙上。', ['看通缉令', '离开'], n) === 0) await wanted();
+}
+async function bar() {
+  Snd.sfx('door'); const n = '酒吧老板', f = G.flags;
+  await payBounty(n);
+  for (; ;) {
+    const i = await ask('想喝点什么？\n……赏金的事也可以找我，我替办事处代办。', ['打听消息', '来一杯 20G', '离开'], n);
+    if (i === 0) {
+      if (f.mane) await say('黑鬃也倒了……红狼，你到底是什么人？', n);
+      else if (f.ap) await say(['你把沙鲨宰了！？\n……那么，该去敲黑鬃的门了。东北方向，沿着路一直走。', '把战车整备好再去。\n那家伙挨够了打会让引擎过载，炮火比之前更凶。'], n);
+      else await say(['系红发带的女人？……半个月前，\n戈麦斯的手下押着她从镇上经过，往东北的据点去了。', '据点的头儿叫「黑鬃」，开一辆漆黑的重战车。\n那扇铁门，没有铁头弹是敲不开的。', '铁头弹嘛……沙鲨的肚子里大概有。\n那畜生在东南的大沙漠里游荡，赏金 6000G。'], n);
+    } else if (i === 1) {
+      if (G.gold < 20) { Snd.sfx('no'); await say('先把上次的账结了再说。', n); continue; }
+      G.gold -= 20; G.hero.hp = Math.min(G.hero.mhp, G.hero.hp + 40); Snd.sfx('heal');
+      await say('一杯劣质威士忌下肚，喉咙像着了火。\n（HP 恢复了一点。）');
+    } else break;
+  }
+}
+
+/* ---------- 通缉令 ---------- */
+function wanted() {
+  return new Promise(res => {
+    let i = 0; const n = BOUNTY.length;
+    const w = {
+      update() {
+        if (In.rep('left') || In.rep('up')) { i = (i + n - 1) % n; Snd.sfx('cur'); }
+        if (In.rep('right') || In.rep('down')) { i = (i + 1) % n; Snd.sfx('cur'); }
+        if (In.hit.a || In.hit.b) { Snd.sfx('cancel'); closeW(w); res(); }
+      },
+      draw() {
+        const b = BOUNTY[i], d = EN[b.id], im = SPR[d.spr], sc = im.width * (d.sc || 1) > 116 ? 1 : (d.sc || 1);
+        R.rect(0, 0, 320, 240, 'rgba(0,0,0,.62)');
+        R.rect(72, 9, 176, 222, '#5a3c20'); R.rect(75, 12, 170, 216, '#ead9a6'); R.rect(79, 16, 162, 1, '#b89a60'); R.rect(79, 223, 162, 1, '#b89a60');
+        R.text('WANTED', 160, 17, '#7a1810', { size: 24, bold: 1, align: 'center' });
+        R.rect(96, 48, 128, 76, '#3a2a1a'); R.rect(98, 50, 124, 72, '#cdb87e');
+        R.spr(im, 160 - im.width * sc / 2, 88 - im.height * sc / 2, false, sc);
+        R.text(b.n, 160, 127, '#2a1a10', { size: 16, bold: 1, align: 'center' });
+        R.text(`赏金 ${b.g} G` + (!G.flags[b.id] ? '' : G.flags['paid_' + b.id] ? '（已领取）' : '（待领取）'), 160, 148, '#7a1810', { size: 13, bold: 1, align: 'center' });
+        wrapText(b.d, 150, 10).forEach((l, k) => R.text(l, 85, 168 + k * 13, '#3a2a1a', { size: 10 }));
+        if (G.flags[b.id]) {
+          R.rect(132, 100, 56, 20, 'rgba(234,217,166,.85)'); R.rect(132, 100, 56, 2, '#c81810'); R.rect(132, 118, 56, 2, '#c81810'); R.rect(132, 100, 2, 20, '#c81810'); R.rect(186, 100, 2, 20, '#c81810');
+          R.text('讨伐完成', 160, 104, '#c81810', { size: 11, bold: 1, align: 'center' });
+        }
+        R.text(`◀  ${i + 1} / ${n}  ▶`, 160, 211, '#8a6a3a', { size: 8, align: 'center' });
+      }
+    };
+    ui.push(w);
+  });
+}
+
+/* ---------- 主菜单 ---------- */
+function statusScreen() {
+  const h = G.hero, t = G.tank;
+  const row = (x, x2, y, k, v, c) => { R.text(k, x, y, '#9a9a9a'); R.text(String(v), x2, y, c || '#fff', { align: 'right' }); };
+  const pn = panel(() => {
+    R.win(8, 8, 304, 224);
+    R.rect(20, 22, 52, 52, '#2a2228'); R.spr(SPR.wolf.d[(FR >> 5) & 1], 22, 24, false, 3);
+    R.text('红狼', 84, 20, '#ff6050', { size: 14, bold: 1 }); R.text('怪物猎人　Lv ' + h.lv, 122, 23, '#d8d8d8', { size: 10 });
+    row(84, 190, 42, 'HP', `${h.hp}/${h.mhp}`, h.hp < h.mhp * .3 ? '#ff5040' : '#fff'); row(204, 298, 42, '攻击', h.atk + WPN[h.wpn].a);
+    row(84, 190, 60, '武器', WPN[h.wpn].n); row(204, 298, 60, '防御', h.def + ARM[h.arm].a);
+    row(84, 190, 78, '防具', ARM[h.arm].n); row(204, 298, 78, '下一级', needExp(h.lv) - h.exp);
+    R.rect(18, 102, 284, 1, '#555');
+    R.spr(SPR.ptank, 18, 126);
+    R.text('红狼战车', 84, 110, '#ffd040', { size: 14, bold: 1 });
+    row(84, 190, 132, 'SP', `${t.sp}/${t.msp}`, t.sp <= 0 ? '#ff5040' : '#fff'); row(204, 298, 132, '防御', t.def);
+    row(84, 190, 150, '主炮', GUN[t.gun].n, t.brk ? '#ff5040' : '#fff'); row(204, 298, 150, '攻' + GUN[t.gun].a, t.brk ? '破损' : `${t.ammo}/${GUN[t.gun].m}`, t.brk ? '#ff5040' : '#fff');
+    row(84, 190, 168, '副炮', MG[t.mg].n); row(204, 298, 168, '攻' + MG[t.mg].a, '∞');
+    row(84, 190, 186, 'S-E', SE[t.se].n); row(204, 298, 186, '攻' + SE[t.se].a, `${t.seAmmo}/${SE[t.se].m}`);
+    R.rect(18, 204, 284, 1, '#555');
+    row(18, 130, 210, '所持金', G.gold + ' G', '#ffd040'); row(204, 298, 210, '步数', G.steps);
+  });
+  return waitKey().then(() => pn.close());
+}
+function mapScreen() {
+  const ox = 32, oy = 34, f = G.flags, p = G.map === 'world' ? G : G.ret;
+  const lab = (s, x, y, c) => R.text(s, ox + x * 4 + 2, oy + y * 4 - 13, c || '#fff', { size: 9, align: 'center', stroke: '#000', sw: 2.5 });
+  const pn = panel(() => {
+    R.win(8, 8, 304, 224); R.text('荒野地图', 20, 16, '#ffd040');
+    R.rect(ox - 1, oy - 1, 258, 178, '#fff'); R.spr(MINI, ox, oy, false, 4);
+    for (const [x, y] of [[10, 32], [42, 24]]) R.rect(ox + x * 4 - 1, oy + y * 4 - 1, 6, 6, '#fff');
+    R.rect(ox + 22 * 4, oy + 38 * 4, 4, 4, '#201018'); R.rect(ox + 56 * 4 - 1, oy + 8 * 4 - 1, 6, 6, '#7a2020');
+    lab('拉多', 10, 32); lab('南洞', 22, 38); lab('波布', 42, 24); lab('据点', 56, 8, '#ff9080');
+    if ((FR >> 4) & 1) {
+      if (!f.cannon) R.text('◆', ox + 30 * 4 + 2, oy + 20 * 4 - 4, '#ff3020', { size: 9, align: 'center', stroke: '#000', sw: 2 });
+      if (!f.shark) R.text('◆', ox + 50 * 4 + 2, oy + 34 * 4 - 4, '#ff3020', { size: 9, align: 'center', stroke: '#000', sw: 2 });
+    }
+    if ((FR >> 3) & 1) { R.rect(ox + p.x * 4 - 2, oy + p.y * 4 - 2, 8, 8, '#000'); R.rect(ox + p.x * 4 - 1, oy + p.y * 4 - 1, 6, 6, '#ff4030'); }
+    R.text('■ 红狼战车', 150, 216, '#ff6050', { size: 9 }); R.text('◆ 赏金首', 230, 216, '#ff3020', { size: 9 });
+  });
+  return waitKey().then(() => pn.close());
+}
+async function mainMenu() {
+  Snd.sfx('ok'); let sel = 0;
+  const pn = panel(goldWin);
+  for (; ;) {
+    const i = await menu({ x: 8, y: 8, w: 92, items: ['状态', '道具', '赏金首', '地图', '存档'], sel });
+    if (i < 0) break; sel = i;
+    if (i === 0) await statusScreen();
+    else if (i === 1) { const id = await itemMenu(false); if (id) { const r = useItem(id); if (!r.ok) Snd.sfx('no'); await say(r.msg); } }
+    else if (i === 2) await wanted();
+    else if (i === 3) await mapScreen();
+    else { const ok = save(); Snd.sfx(ok ? 'chest' : 'no'); await say(ok ? '冒险已记录。' : '记录失败……（浏览器禁用了本地存储）'); }
+  }
+  pn.close();
+}
+
+/* ---------- 剧情脚本 ---------- */
+async function revive() {
+  const h = G.hero, t = G.tank;
+  scene = Blank; FX.fade = 0; await wait(50);
+  Snd.sfx('alarm'); await say('……哔——　哔——　哔——');
+  FX.flash = 8; FX.shake = 10; Snd.sfx('boom'); await wait(30);
+  await say(['哇哈哈哈！活了活了！电击疗法果然天下第一！', '我是明奇博士。\n你的尸体……不，你的身体是路过的商队拖来的。', '战车也顺手帮你拖回来修好了。\n下次再死，记得还来找我哟！'], '明奇博士');
+  h.hp = h.mhp; t.sp = t.msp; t.ammo = GUN[t.gun].m; t.seAmmo = SE[t.se].m; t.brk = false;
+  G.ret = { x: 10, y: 33 }; const s = MAPS.lado.marks.S[0];
+  FX.fade = 1; scene = Field; Field.enter('lado', s.x, s.y, 'up'); await fadeIn(20);
+}
+async function caveBoss() {
+  Snd.bgm('');
+  await say('呜哇啊啊！别、别过来！', '少年');
+  await say('一只披着铁甲的巨蟹，正把一个少年逼向墙角。');
+  await say('……趴下，小鬼。', '红狼');
+  const r = await battle(['crab'], { boss: 1, noRun: 1, onWin() { G.flags.crab = 1; } });
+  if (r === 'lose') return revive();
+  await say('好、好厉害……！\n大叔，你就是怪物猎人吗？', '少年');
+  await say('回家去。这儿不是小鬼该来的地方。', '红狼');
+  await say(['……我才不是小鬼！\n总有一天，我也会有一辆自己的战车！', '到那时候，我一定比大叔你还厉害！'], '少年');
+  await fadeOut(10); G.flags.kidHome = 1; Snd.sfx('door'); await wait(20); await fadeIn(10);
+  await say('少年一溜烟跑出了山洞。\n…………倒是有几分骨气。');
+}
+async function bountyFight(id, intro, after) {
+  const b = BOUNTY.find(x => x.id === id);
+  await say(intro);
+  Snd.sfx('alarm'); await say(`ＷＡＮＴＥＤ！\n赏金首「${b.n}」　赏金 ${b.g} G`);
+  if (await ask('要开战吗？', ['开战', '再等等']) !== 0) return false;
+  const r = await battle([id], { boss: 1, onWin() { G.flags[id] = 1; } });
+  if (r === 'lose') { await revive(); return false; }
+  if (r !== 'win') return false;
+  await say(after); return true;
+}
+function fightCannon() {
+  return bountyFight('cannon', '山口正中，一座巨大的炮台缓缓转过了炮口。',
+    ['巨炮化为了一堆冒烟的废铁。\n通往东方的山口打通了！', '（回到猎人办事处就能领取赏金。）']);
+}
+async function fightShark() {
+  if (!await bountyFight('shark', '沙面上，一片巨大的背鳍划出了长长的波纹……', '沙鲨庞大的身躯翻倒在沙丘上，不动了。')) return;
+  G.flags.ap = 1; Snd.sfx('chest');
+  await say(['红狼在沙鲨的肚子里，\n找到了一辆被整个吞下的运弹车。', '得到了「铁头弹」！\n——有了它，据点的铁门就挡不住红狼战车了。']);
+}
+async function fortGate() {
+  const f = G.flags;
+  if (!f.gate) {
+    if (!f.ap) {
+      await say('戈麦斯匪帮的据点。厚重的铁门紧闭着。');
+      Snd.sfx('shot'); FX.shake = 8; await wait(30);
+      return say('炮弹在门上炸开，却只留下一道焦痕。\n……得找到能打穿这扇门的东西。');
+    }
+    await say('红狼把那枚「铁头弹」推进了炮膛。');
+    Snd.sfx('charge'); await wait(36); Snd.sfx('shot'); FX.flash = 6; await wait(8); Snd.sfx('boom'); FX.shake = 30; FX.flash = 10; await wait(50);
+    f.gate = 1; await say('轰————！！\n铁门被炸出了一个大窟窿！');
+  }
+  return goMap('fort');
+}
+async function fortBoss() {
+  Snd.bgm('');
+  await say('红色的战车……哼。\n你就是那个到处找女人的「红狼」？', '黑鬃');
+  await say('妮娜在哪。', '红狼');
+  await say(['系红发带的那个？戈麦斯老大可中意她了。', '想知道的话——\n先从老子的履带底下爬出来再说！！'], '黑鬃');
+  const r = await battle(['mane'], { boss: 1, noRun: 1, onWin() { G.flags.mane = 1; } });
+  if (r === 'lose') return revive();
+  Snd.bgm('');
+  await say('漆黑的重战车冒着浓烟，瘫在了原地。');
+  await say(['咳、咳……晚了一步啊，红狼。', '老大三天前……就带着那女人往东边去了。', '去追吧。\n不过老大的枪……可比老子的炮，快得多……'], '黑鬃');
+  Snd.bgm(Field.m.bgm);
+}
+async function cellScene() {
+  Snd.bgm('nina');
+  await say('空荡荡的牢房。\n铁栏杆上，系着一条红色的发带。');
+  await say('红狼把发带解下来，攥在了手心里。');
+  await say('…………妮娜。', '红狼');
+  await say('等着我。', '红狼');
+  await ending();
+}
+async function ending() {
+  await fadeOut(50); scene = Blank; FX.fade = 0; await wait(30);
+  await crawl(['戈麦斯向东而去。\n红狼的旅途，还远没有结束。', '他把那条红色的发带\n系在了战车的天线上。', '天快亮了。']);
+  Drive.set('dawn', -1, false); scene = Drive; FX.fade = 1; Snd.bgm('title'); await fadeIn(70);
+  const cr = { s: [], a: 0 }, pn = panel(() => cr.s.forEach((l, i) => R.text(l[0], 160, 22 + i * 22 - (l[1] > 14 ? 4 : 0), l[2] || '#fff', { size: l[1], bold: l[1] > 14, align: 'center', stroke: '#1a1020', sw: 3, alpha: cr.a })));
+  const show = async (s, n) => { cr.s = s; for (let i = 0; i <= 20; i++) { cr.a = i / 20; await wait(1); } await wait(n || 170); for (let i = 20; i >= 0; i--) { cr.a = i / 20; await wait(1); } await wait(20); };
+  const got = BOUNTY.filter(b => G.flags[b.id]).length;
+  await show([['红色的战车，朝着日出的方向驶去。', 12]]);
+  await show([['后来，人们在很多地方', 12], ['都听说过那个男人的名字。', 12]]);
+  await show([['而那个在山洞里被他救下的少年——', 12], ['几年之后，也踏上了自己的旅途。', 12], ['不过，那是另一个故事了。', 12, '#ffd890']], 230);
+  await show([['红狼　Lv ' + G.hero.lv, 12, '#ff8070'], [`讨伐赏金首  ${got} / ${BOUNTY.length}`, 12], [`旅途  ${G.steps} 步`, 12]]);
+  await show([['剧本 · 程序 · 像素美术 · 芯片音乐', 10, '#d8d0c0'], ['全部由代码生成，装在一个 HTML 文件里', 12], ['向 1991 年的《METAL MAX》致敬', 10, '#ffd890']], 230);
+  cr.s = [['重装机兵外传', 12], ['红狼历险记', 26, '#ff5040'], ['', 12], ['— 完 —', 12, '#ffd890']]; for (let i = 0; i <= 30; i++) { cr.a = i / 30; await wait(1); }
+  await wait(60); await waitKey(); await fadeOut(50); pn.close(); toTitle();
+}
+
+/* ---------- 标题 / 结局：行驶中的红狼战车 ---------- */
+const Drive = {
+  k: 'dusk', dir: 1, logo: true, st: [], dust: [], tx: 28,
+  set(k, dir, logo) {
+    this.k = k; this.dir = dir; this.logo = logo; this.tx = logo ? 28 : 104; this.st = []; this.dust = [];
+    const p = BGP[k];
+    for (let i = 0; i < 90; i++) { const d = Math.pow(rnd(), 1.7), y = 100 + Math.floor(d * 138); this.st.push({ x: rnd() * 420, y, w: 3 + d * 30 + rnd() * 8, c: rnd() < .5 ? p.ga : p.gb, v: .2 + d * 4 }); }
+  },
+  update() { },
+  tick() {
+    const back = this.dir > 0 ? this.tx + 8 : this.tx + 104;
+    if (FR % 2 === 0) this.dust.push({ x: back + ri(-4, 4), y: 196 + ri(-2, 3), vx: -this.dir * (1.2 + rnd() * 1.6), vy: -.15 - rnd() * .5, t: 0, s: 2 + ri(0, 3) });
+    for (const d of this.dust) { d.x += d.vx; d.y += d.vy; d.t++; }
+    this.dust = this.dust.filter(d => d.t < 34);
+  },
+  draw() {
+    const p = BGP[this.k], dir = this.dir, x = this.tx, y = 132 + ((FR >> 3) & 1);
+    R.rect(0, 0, 320, 30, p.sky[0]); R.spr(BG[this.k], 0, 24); R.rect(0, 98, 320, 142, p.gr);
+    for (const s of this.st) R.rect(((s.x - dir * FR * s.v) % 420 + 420) % 420 - 50, s.y, s.w, s.y > 180 ? 2 : 1, s.c);
+    for (const d of this.dust) { const s = d.s + (d.t >> 3); R.rect(d.x - s / 2, d.y - s / 2, s, s, d.t < 12 ? p.gb : p.ga); }
+    R.rect(x + 8, 197, 98, 4, 'rgba(0,0,0,.3)');
+    R.spr(SPR.ptank, x, y, dir > 0, 2);
+    if (!this.logo) { const ax = x + 88, ay = y + 3; for (let i = 0; i < 7; i++) R.rect(ax + i * 2, ay + Math.round(Math.sin(FR / 5 - i * .9) * (i * .35)), 2, 2, i < 6 ? '#e83020' : '#ff7060'); }
+    if (this.logo) {
+      R.text('M E T A L   M A X   G A I D E N', 160, 18, '#f8d078', { size: 9, bold: 1, align: 'center', stroke: '#1a0a14', sw: 3 });
+      R.text('红狼历险记', 162, 36, '#1a0a14', { size: 36, bold: 1, align: 'center', stroke: '#1a0a14', sw: 7 });
+      R.text('红狼历险记', 160, 34, '#f03424', { size: 36, bold: 1, align: 'center', stroke: '#fff0c8', sw: 2 });
+      R.text('重 装 机 兵 外 传', 160, 80, '#fff', { size: 11, bold: 1, align: 'center', stroke: '#1a0a14', sw: 3 });
+      R.text('FAN WORK　向 1991 年的 METAL MAX 致敬', 160, 228, '#3a1c20', { size: 8, align: 'center' });
+    }
+  }
+};
+function toTitle() { Drive.set('dusk', 1, true); scene = Drive; FX.fade = 1; Snd.bgm('title'); run(titleFlow); }
+async function titleFlow() {
+  await fadeIn(30);
+  const sv = loadSave(), items = sv ? ['继续旅程', '新的旅程'] : ['新的旅程'];
+  for (; ;) {
+    const i = await menu({ x: 198, y: 150, w: 108, items, cancel: false });
+    if (items[i] === '继续旅程') {
+      await fadeOut(20); G = sv; scene = Field; Field.enter(G.map, G.x, G.y, G.dir); await fadeIn(20); return;
+    }
+    if (sv && await ask('已有的冒险记录会在下次存档时被覆盖。\n要开始新的旅程吗？', ['出发', '返回']) !== 0) continue;
+    break;
+  }
+  await fadeOut(30); scene = Blank; FX.fade = 0; Snd.bgm('nina');
+  await crawl(['大破坏之后的世界。\n文明化为废墟，\n怪物与恶党横行于荒野。', '靠猎杀赏金首为生的亡命之徒，\n被人们称作——怪物猎人。', '其中有一个男人，\n驾驶着一辆鲜红的战车。\n没有人知道他的真名。', '人们只叫他——\n「红狼」。', '他在找一个人。\n一个被恶党戈麦斯掳走的女人。\n\n她的名字是，妮娜。']);
+  newGame(); FX.fade = 1; scene = Field; Field.enter('world', G.x, G.y, 'down'); await fadeIn(30);
+  await say('（拉多镇就在眼前。\n　先进镇打听一下妮娜的消息吧。）');
+}
+
+/* ---------- 启动 ---------- */
+window.RW = { get G() { return G; }, get scene() { return scene; }, get Bt() { return Bt; }, In, Field, MAPS, EN, ui, run, battle, goMap, save, step, render, toTitle };
+fit(); buildArt(); buildMaps(); toTitle(); requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

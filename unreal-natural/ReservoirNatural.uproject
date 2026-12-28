@@ -1,0 +1,14 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Category": "Games",
+    "Description": "Reservoir Natural | Wind, water and light study",
+    "Modules": [
+        { "Name": "Reservoir", "Type": "Runtime", "LoadingPhase": "Default" },
+        { "Name": "ReservoirEditor", "Type": "Editor", "LoadingPhase": "Default" }
+    ],
+    "Plugins": [
+        { "Name": "ProceduralMeshComponent", "Enabled": true },
+        { "Name": "AndroidFileServer", "Enabled": false }
+    ]
+}
