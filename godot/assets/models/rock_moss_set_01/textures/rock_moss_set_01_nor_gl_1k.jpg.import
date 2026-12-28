@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://c7du85h1d40n"
+path="res://.godot/imported/rock_moss_set_01_nor_gl_1k.jpg-ebf0b1bd2ca9770c91923947b6b99d86.res"
+
+[deps]
+
+source_file="res://assets/models/rock_moss_set_01/textures/rock_moss_set_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/rock_moss_set_01_nor_gl_1k.jpg-ebf0b1bd2ca9770c91923947b6b99d86.res"]
+
+[params]
+

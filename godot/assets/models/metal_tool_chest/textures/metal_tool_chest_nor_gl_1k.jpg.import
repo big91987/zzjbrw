@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dfoteebtty3uy"
+path="res://.godot/imported/metal_tool_chest_nor_gl_1k.jpg-943c116a903f81a58eb998f293d4a0b3.res"
+
+[deps]
+
+source_file="res://assets/models/metal_tool_chest/textures/metal_tool_chest_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/metal_tool_chest_nor_gl_1k.jpg-943c116a903f81a58eb998f293d4a0b3.res"]
+
+[params]
+

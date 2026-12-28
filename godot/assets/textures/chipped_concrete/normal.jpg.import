@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bd7tngv6njg2x"
+path="res://.godot/imported/normal.jpg-0f68b0eed09e51261fea41a56105c7ab.res"
+
+[deps]
+
+source_file="res://assets/textures/chipped_concrete/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-0f68b0eed09e51261fea41a56105c7ab.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cg52nfmbncvbr"
+path="res://.godot/imported/normal.jpg-df64bfa6ad15543905606e56ecdbd6b9.res"
+
+[deps]
+
+source_file="res://assets/textures/red_brick_plaster_patch_02/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-df64bfa6ad15543905606e56ecdbd6b9.res"]
+
+[params]
+

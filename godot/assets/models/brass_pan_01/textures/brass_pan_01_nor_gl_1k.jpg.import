@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://do52kvmid48b7"
+path="res://.godot/imported/brass_pan_01_nor_gl_1k.jpg-4d137c39c495d907cbe16d6c02f4f447.res"
+
+[deps]
+
+source_file="res://assets/models/brass_pan_01/textures/brass_pan_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/brass_pan_01_nor_gl_1k.jpg-4d137c39c495d907cbe16d6c02f4f447.res"]
+
+[params]
+

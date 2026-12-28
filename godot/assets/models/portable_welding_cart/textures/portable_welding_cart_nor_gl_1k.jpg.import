@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://c3jgp6my0sr77"
+path="res://.godot/imported/portable_welding_cart_nor_gl_1k.jpg-19b0fc0d202dbb06fe7c40049c58bafc.res"
+
+[deps]
+
+source_file="res://assets/models/portable_welding_cart/textures/portable_welding_cart_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/portable_welding_cart_nor_gl_1k.jpg-19b0fc0d202dbb06fe7c40049c58bafc.res"]
+
+[params]
+

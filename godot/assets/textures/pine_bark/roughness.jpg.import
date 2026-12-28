@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dyl0malmvxm4j"
+path="res://.godot/imported/roughness.jpg-b0e5df12d6f9c9ec0a8838bbed591495.res"
+
+[deps]
+
+source_file="res://assets/textures/pine_bark/roughness.jpg"
+dest_files=["res://.godot/imported/roughness.jpg-b0e5df12d6f9c9ec0a8838bbed591495.res"]
+
+[params]
+

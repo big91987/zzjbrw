@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://vq8v7y74l88k"
+path="res://.godot/imported/coastal_cliff_01_nor_gl_4k.jpg-4ace30fc457db1632205a967463ffa5d.res"
+
+[deps]
+
+source_file="res://assets/landforms/coastal_cliff_01/textures/coastal_cliff_01_nor_gl_4k.jpg"
+dest_files=["res://.godot/imported/coastal_cliff_01_nor_gl_4k.jpg-4ace30fc457db1632205a967463ffa5d.res"]
+
+[params]
+

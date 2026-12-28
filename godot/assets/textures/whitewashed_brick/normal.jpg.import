@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://w1v3h7owc6vm"
+path="res://.godot/imported/normal.jpg-7f7bccec40b339605b9038e1209e886e.res"
+
+[deps]
+
+source_file="res://assets/textures/whitewashed_brick/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-7f7bccec40b339605b9038e1209e886e.res"]
+
+[params]
+

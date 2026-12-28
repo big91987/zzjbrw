@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cnaya8bxnnsv5"
+path="res://.godot/imported/roughness.jpg-2f787be1419c183ee832c749fe985236.res"
+
+[deps]
+
+source_file="res://assets/textures/brushed_concrete/roughness.jpg"
+dest_files=["res://.godot/imported/roughness.jpg-2f787be1419c183ee832c749fe985236.res"]
+
+[params]
+

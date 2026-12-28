@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://rtdlrc1q1nl5"
+path="res://.godot/imported/filmstrip_projector_8mm_nor_gl_1k.jpg-cf5c3ab3961fb2c841443b69c13c6880.res"
+
+[deps]
+
+source_file="res://assets/models/filmstrip_projector_8mm/textures/filmstrip_projector_8mm_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/filmstrip_projector_8mm_nor_gl_1k.jpg-cf5c3ab3961fb2c841443b69c13c6880.res"]
+
+[params]
+

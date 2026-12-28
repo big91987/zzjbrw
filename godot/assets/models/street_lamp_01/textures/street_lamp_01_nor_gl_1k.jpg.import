@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dhnhlxpfq7l5c"
+path="res://.godot/imported/street_lamp_01_nor_gl_1k.jpg-c7c03eedfe2a916cb72ab90f13dd5294.res"
+
+[deps]
+
+source_file="res://assets/models/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/street_lamp_01_nor_gl_1k.jpg-c7c03eedfe2a916cb72ab90f13dd5294.res"]
+
+[params]
+

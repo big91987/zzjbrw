@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cg8l20hypatk8"
+path="res://.godot/imported/normal.jpg-45ac8dac54ef922c1f6ebaaaf278a9c4.res"
+
+[deps]
+
+source_file="res://assets/textures/rock_ground_02/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-45ac8dac54ef922c1f6ebaaaf278a9c4.res"]
+
+[params]
+

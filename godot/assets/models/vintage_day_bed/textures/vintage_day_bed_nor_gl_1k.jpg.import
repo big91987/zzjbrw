@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cvasuw75ywwce"
+path="res://.godot/imported/vintage_day_bed_nor_gl_1k.jpg-e709019c5f125f4e4bbf850c688c53f5.res"
+
+[deps]
+
+source_file="res://assets/models/vintage_day_bed/textures/vintage_day_bed_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/vintage_day_bed_nor_gl_1k.jpg-e709019c5f125f4e4bbf850c688c53f5.res"]
+
+[params]
+

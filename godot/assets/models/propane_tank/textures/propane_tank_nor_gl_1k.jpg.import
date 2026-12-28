@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bmipj6ejpmipo"
+path="res://.godot/imported/propane_tank_nor_gl_1k.jpg-a461a23140e68bc69562998ad6638f89.res"
+
+[deps]
+
+source_file="res://assets/models/propane_tank/textures/propane_tank_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/propane_tank_nor_gl_1k.jpg-a461a23140e68bc69562998ad6638f89.res"]
+
+[params]
+

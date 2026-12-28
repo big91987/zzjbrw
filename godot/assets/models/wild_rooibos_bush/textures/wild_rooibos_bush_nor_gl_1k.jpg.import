@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://ccycqf8bp7m21"
+path="res://.godot/imported/wild_rooibos_bush_nor_gl_1k.jpg-ca89bd55fc43312d56daba922690a511.res"
+
+[deps]
+
+source_file="res://assets/models/wild_rooibos_bush/textures/wild_rooibos_bush_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/wild_rooibos_bush_nor_gl_1k.jpg-ca89bd55fc43312d56daba922690a511.res"]
+
+[params]
+

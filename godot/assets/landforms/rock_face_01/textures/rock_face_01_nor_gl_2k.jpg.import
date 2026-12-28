@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cldkoxu2gjobi"
+path="res://.godot/imported/rock_face_01_nor_gl_2k.jpg-8d2106ad05002ce976fa850df341d1af.res"
+
+[deps]
+
+source_file="res://assets/landforms/rock_face_01/textures/rock_face_01_nor_gl_2k.jpg"
+dest_files=["res://.godot/imported/rock_face_01_nor_gl_2k.jpg-8d2106ad05002ce976fa850df341d1af.res"]
+
+[params]
+

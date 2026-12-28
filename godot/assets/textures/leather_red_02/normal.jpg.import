@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://d1l4r83an42u6"
+path="res://.godot/imported/normal.jpg-6cbd212f90c0ce818fc27ad059f21740.res"
+
+[deps]
+
+source_file="res://assets/textures/leather_red_02/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-6cbd212f90c0ce818fc27ad059f21740.res"]
+
+[params]
+

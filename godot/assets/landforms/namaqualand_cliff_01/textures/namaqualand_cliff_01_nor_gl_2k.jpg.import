@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://c5bqgcrkjie48"
+path="res://.godot/imported/namaqualand_cliff_01_nor_gl_2k.jpg-309ff3e161e15dd058654c78046bac6b.res"
+
+[deps]
+
+source_file="res://assets/landforms/namaqualand_cliff_01/textures/namaqualand_cliff_01_nor_gl_2k.jpg"
+dest_files=["res://.godot/imported/namaqualand_cliff_01_nor_gl_2k.jpg-309ff3e161e15dd058654c78046bac6b.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bpi10qii3gifp"
+path="res://.godot/imported/concrete_road_barrier_nor_gl_1k.jpg-0cd3a705faa066857816074c2eb06dbf.res"
+
+[deps]
+
+source_file="res://assets/models/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/concrete_road_barrier_nor_gl_1k.jpg-0cd3a705faa066857816074c2eb06dbf.res"]
+
+[params]
+

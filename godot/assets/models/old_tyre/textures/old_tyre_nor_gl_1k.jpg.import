@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cjk68ftyy7a2g"
+path="res://.godot/imported/old_tyre_nor_gl_1k.jpg-f242ee8caf4a120e3b600d5067675835.res"
+
+[deps]
+
+source_file="res://assets/models/old_tyre/textures/old_tyre_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/old_tyre_nor_gl_1k.jpg-f242ee8caf4a120e3b600d5067675835.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://se8fjbb7q1ov"
+path="res://.godot/imported/normal.jpg-c10383ab365f6dda04e3f1e53c5026c8.res"
+
+[deps]
+
+source_file="res://assets/textures/worn_brick_wall/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-c10383ab365f6dda04e3f1e53c5026c8.res"]
+
+[params]
+

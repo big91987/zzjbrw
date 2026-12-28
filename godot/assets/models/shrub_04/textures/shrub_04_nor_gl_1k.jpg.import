@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://ctnbge4l55fi5"
+path="res://.godot/imported/shrub_04_nor_gl_1k.jpg-00e1a5712270aecd1ce86d78d0326c19.res"
+
+[deps]
+
+source_file="res://assets/models/shrub_04/textures/shrub_04_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/shrub_04_nor_gl_1k.jpg-00e1a5712270aecd1ce86d78d0326c19.res"]
+
+[params]
+

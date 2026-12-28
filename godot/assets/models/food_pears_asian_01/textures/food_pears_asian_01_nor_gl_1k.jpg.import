@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bc3q83x8lk3vi"
+path="res://.godot/imported/food_pears_asian_01_nor_gl_1k.jpg-8e66195b2697e62b2251ecabe6261ff8.res"
+
+[deps]
+
+source_file="res://assets/models/food_pears_asian_01/textures/food_pears_asian_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/food_pears_asian_01_nor_gl_1k.jpg-8e66195b2697e62b2251ecabe6261ff8.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dsqtob2rvyjis"
+path="res://.godot/imported/normal.jpg-4275587219380bad3a41df32686b7242.res"
+
+[deps]
+
+source_file="res://assets/textures/pine_bark/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-4275587219380bad3a41df32686b7242.res"]
+
+[params]
+

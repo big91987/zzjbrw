@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://q28tx25butqm"
+path="res://.godot/imported/normal.jpg-8b8d157b0c66ee7d1befd140e9c08145.res"
+
+[deps]
+
+source_file="res://assets/textures/worn_brick_floor/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-8b8d157b0c66ee7d1befd140e9c08145.res"]
+
+[params]
+

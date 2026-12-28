@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bsckq4q06duib"
+path="res://.godot/imported/normal.jpg-f8928246d93ac2ac8ec850aa913b1a8c.res"
+
+[deps]
+
+source_file="res://assets/textures/stone_brick_wall_001/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-f8928246d93ac2ac8ec850aa913b1a8c.res"]
+
+[params]
+

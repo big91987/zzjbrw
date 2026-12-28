@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dyi1ut2yq62e1"
+path="res://.godot/imported/namaqualand_boulders_01_nor_gl_1k.jpg-bf0a2be8e5fd54fa3e3045a66219391a.res"
+
+[deps]
+
+source_file="res://assets/landforms/namaqualand_boulders_01/textures/namaqualand_boulders_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/namaqualand_boulders_01_nor_gl_1k.jpg-bf0a2be8e5fd54fa3e3045a66219391a.res"]
+
+[params]
+

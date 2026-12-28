@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bp1n06hsm0ang"
+path="res://.godot/imported/normal.jpg-a95bc7d5139ada78ad0d0be3e4057e1c.res"
+
+[deps]
+
+source_file="res://assets/textures/mud_cracked_dry_riverbed_002/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-a95bc7d5139ada78ad0d0be3e4057e1c.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://ba6m4fkcdoilr"
+path="res://.godot/imported/normal.jpg-3d59d4f39611e5bc8f30c0976ef060f6.res"
+
+[deps]
+
+source_file="res://assets/textures/sparse_grass/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-3d59d4f39611e5bc8f30c0976ef060f6.res"]
+
+[params]
+

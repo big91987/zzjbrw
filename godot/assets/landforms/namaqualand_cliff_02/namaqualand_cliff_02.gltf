@@ -1,0 +1,345 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.3.47",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "namaqualand_cliff_02_0"
+    },
+    {
+      "mesh": 1,
+      "name": "bedrock-colonly"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "drone_rock_02_10m",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TEXCOORD_1": 3
+          },
+          "indices": 4,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7,
+            "TEXCOORD_1": 8
+          },
+          "indices": 9,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "drone_rock_02_10m.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 10,
+            "NORMAL": 11,
+            "TEXCOORD_0": 12,
+            "TEXCOORD_1": 13
+          },
+          "indices": 14
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 15903,
+      "max": [
+        10.540386199951172,
+        7.025655269622803,
+        2.1953494548797607
+      ],
+      "min": [
+        -9.682145118713379,
+        -0.1635599285364151,
+        -4.398998737335205
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 15903,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 15903,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 15903,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 74250,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 5280,
+      "max": [
+        10.540386199951172,
+        7.323496341705322,
+        2.181391954421997
+      ],
+      "min": [
+        -9.682145118713379,
+        -6.05152702331543,
+        -11.737480163574219
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 5280,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 5280,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 5280,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5123,
+      "count": 26568,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 1872,
+      "max": [
+        10.50032901763916,
+        7.2665252685546875,
+        2.198352813720703
+      ],
+      "min": [
+        -9.666473388671875,
+        -6.056731224060059,
+        -11.753949165344238
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 1872,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 1872,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 1872,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5123,
+      "count": 5607,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 190836,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 190836,
+      "byteOffset": 190836,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 127224,
+      "byteOffset": 381672,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 127224,
+      "byteOffset": 508896,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 148500,
+      "byteOffset": 636120,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 63360,
+      "byteOffset": 784620,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 63360,
+      "byteOffset": 847980,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42240,
+      "byteOffset": 911340,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 42240,
+      "byteOffset": 953580,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 53136,
+      "byteOffset": 995820,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 22464,
+      "byteOffset": 1048956,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 22464,
+      "byteOffset": 1071420,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14976,
+      "byteOffset": 1093884,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14976,
+      "byteOffset": 1108860,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11214,
+      "byteOffset": 1123836,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1135052,
+      "uri": "namaqualand_cliff_02.bin"
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "namaqualand_cliff_02_nor_gl",
+      "uri": "textures/namaqualand_cliff_02_nor_gl_2k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "namaqualand_cliff_02_diff",
+      "uri": "textures/namaqualand_cliff_02_diff_2k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "namaqualand_cliff_02_rough",
+      "uri": "textures/namaqualand_cliff_02_arm_2k.jpg"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "drone_rock_02",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "name": "reverse"
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bn40rtrfo3nsu"
+path="res://.godot/imported/normal.jpg-dc2ffbfc1b22d1d26b1fd03aaf755909.res"
+
+[deps]
+
+source_file="res://assets/textures/bark_brown_01/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-dc2ffbfc1b22d1d26b1fd03aaf755909.res"]
+
+[params]
+

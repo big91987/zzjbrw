@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://ccj1gni1wg7im"
+path="res://.godot/imported/roughness.jpg-ad36fd383f918692fec49c4470377382.res"
+
+[deps]
+
+source_file="res://assets/textures/wood_plank_wall/roughness.jpg"
+dest_files=["res://.godot/imported/roughness.jpg-ad36fd383f918692fec49c4470377382.res"]
+
+[params]
+

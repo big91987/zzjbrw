@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bwblynil3tlqv"
+path="res://.godot/imported/normal.jpg-2db81105a1896601ed91d7ae52cd150a.res"
+
+[deps]
+
+source_file="res://assets/textures/concrete_debris/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-2db81105a1896601ed91d7ae52cd150a.res"]
+
+[params]
+

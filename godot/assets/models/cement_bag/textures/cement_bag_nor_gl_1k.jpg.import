@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://clutv2cgpb5c1"
+path="res://.godot/imported/cement_bag_nor_gl_1k.jpg-06dbaa3e7a747167fa2c05f5837a5dd4.res"
+
+[deps]
+
+source_file="res://assets/models/cement_bag/textures/cement_bag_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/cement_bag_nor_gl_1k.jpg-06dbaa3e7a747167fa2c05f5837a5dd4.res"]
+
+[params]
+

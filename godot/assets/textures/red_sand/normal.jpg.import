@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://b8tyexlj0mpd0"
+path="res://.godot/imported/normal.jpg-1130db0c7e43bed9de1667edc34665be.res"
+
+[deps]
+
+source_file="res://assets/textures/red_sand/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-1130db0c7e43bed9de1667edc34665be.res"]
+
+[params]
+

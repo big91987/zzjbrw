@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bf5sfdnmmgfvb"
+path="res://.godot/imported/metal_toolbox_nor_gl_1k.jpg-21a14ff3a3c015f2b9fa48446e4dde92.res"
+
+[deps]
+
+source_file="res://assets/models/metal_toolbox/textures/metal_toolbox_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/metal_toolbox_nor_gl_1k.jpg-21a14ff3a3c015f2b9fa48446e4dde92.res"]
+
+[params]
+

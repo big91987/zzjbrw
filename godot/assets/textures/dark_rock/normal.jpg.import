@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://duenkcygq1lse"
+path="res://.godot/imported/normal.jpg-36589ba8e2a083fc22a703c754618142.res"
+
+[deps]
+
+source_file="res://assets/textures/dark_rock/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-36589ba8e2a083fc22a703c754618142.res"]
+
+[params]
+

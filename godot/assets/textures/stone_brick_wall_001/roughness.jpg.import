@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://b7us47x87fwyb"
+path="res://.godot/imported/roughness.jpg-967a498e7a39a7924f7b8f6a24975c33.res"
+
+[deps]
+
+source_file="res://assets/textures/stone_brick_wall_001/roughness.jpg"
+dest_files=["res://.godot/imported/roughness.jpg-967a498e7a39a7924f7b8f6a24975c33.res"]
+
+[params]
+

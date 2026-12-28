@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://x72gak7peybw"
+path="res://.godot/imported/old_military_compressor_nor_gl_1k.jpg-9c8e27ff5d0c79ce30048dfc63fc6123.res"
+
+[deps]
+
+source_file="res://assets/models/old_military_compressor/textures/old_military_compressor_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/old_military_compressor_nor_gl_1k.jpg-9c8e27ff5d0c79ce30048dfc63fc6123.res"]
+
+[params]
+

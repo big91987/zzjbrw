@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://d1ydmn34p4sx0"
+path="res://.godot/imported/normal.jpg-47874566c87e5993e90cf6e24af8abb9.res"
+
+[deps]
+
+source_file="res://assets/textures/weathered_planks/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-47874566c87e5993e90cf6e24af8abb9.res"]
+
+[params]
+

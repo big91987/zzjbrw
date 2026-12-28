@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://6eg4ladl8ujk"
+path="res://.godot/imported/normal.jpg-22cef929f79498f2d0a8916b1c310c15.res"
+
+[deps]
+
+source_file="res://assets/textures/aerial_rocks_02/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-22cef929f79498f2d0a8916b1c310c15.res"]
+
+[params]
+

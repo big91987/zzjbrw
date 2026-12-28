@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://c7qsbgxh21sus"
+path="res://.godot/imported/wooden_ladder_02_nor_gl_1k.jpg-d38ed88a5d82644edbdfa19913a72f09.res"
+
+[deps]
+
+source_file="res://assets/models/wooden_ladder_02/textures/wooden_ladder_02_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/wooden_ladder_02_nor_gl_1k.jpg-d38ed88a5d82644edbdfa19913a72f09.res"]
+
+[params]
+

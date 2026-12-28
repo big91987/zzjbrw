@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://buedd8ggxtdip"
+path="res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-340dc14e04573b525e4acd31463c819d.res"
+
+[deps]
+
+source_file="res://assets/models/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/Barrel_01_explosive_nor_gl_1k.jpg-340dc14e04573b525e4acd31463c819d.res"]
+
+[params]
+

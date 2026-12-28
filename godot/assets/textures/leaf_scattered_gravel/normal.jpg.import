@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cyn1siwa0qrna"
+path="res://.godot/imported/normal.jpg-70de0352a9a4447539c8cb8374df3ac0.res"
+
+[deps]
+
+source_file="res://assets/textures/leaf_scattered_gravel/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-70de0352a9a4447539c8cb8374df3ac0.res"]
+
+[params]
+

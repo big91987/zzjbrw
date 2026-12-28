@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://djbtiy5smsppy"
+path="res://.godot/imported/barrel_stove_nor_gl_1k.jpg-18a44da278ff0853bd377da2c50f7b27.res"
+
+[deps]
+
+source_file="res://assets/models/barrel_stove/textures/barrel_stove_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/barrel_stove_nor_gl_1k.jpg-18a44da278ff0853bd377da2c50f7b27.res"]
+
+[params]
+

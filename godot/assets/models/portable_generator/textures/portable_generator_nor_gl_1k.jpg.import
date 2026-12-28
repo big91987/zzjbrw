@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://coellpmbm3ioy"
+path="res://.godot/imported/portable_generator_nor_gl_1k.jpg-04266472d8f0cad2497f334a8a2ec562.res"
+
+[deps]
+
+source_file="res://assets/models/portable_generator/textures/portable_generator_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/portable_generator_nor_gl_1k.jpg-04266472d8f0cad2497f334a8a2ec562.res"]
+
+[params]
+

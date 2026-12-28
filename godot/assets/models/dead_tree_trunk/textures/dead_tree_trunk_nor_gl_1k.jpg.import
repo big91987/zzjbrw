@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dgt5cw7jf27tp"
+path="res://.godot/imported/dead_tree_trunk_nor_gl_1k.jpg-633ca2b3a2e467910945316938d76710.res"
+
+[deps]
+
+source_file="res://assets/models/dead_tree_trunk/textures/dead_tree_trunk_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/dead_tree_trunk_nor_gl_1k.jpg-633ca2b3a2e467910945316938d76710.res"]
+
+[params]
+

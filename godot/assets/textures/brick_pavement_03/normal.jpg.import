@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://d3gcoxpndyr1m"
+path="res://.godot/imported/normal.jpg-d036ab7ddfe6999e2cbb0cdfa06891be.res"
+
+[deps]
+
+source_file="res://assets/textures/brick_pavement_03/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-d036ab7ddfe6999e2cbb0cdfa06891be.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://b7n7qh51r2kiw"
+path="res://.godot/imported/dry_branches_medium_01_nor_gl_1k.jpg-85a819469a8247aa62ddc48e3725175d.res"
+
+[deps]
+
+source_file="res://assets/models/dry_branches_medium_01/textures/dry_branches_medium_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/dry_branches_medium_01_nor_gl_1k.jpg-85a819469a8247aa62ddc48e3725175d.res"]
+
+[params]
+

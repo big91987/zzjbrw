@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://b0he53k10anw8"
+path="res://.godot/imported/painted_wooden_chair_01_nor_gl_1k.jpg-816aee0855a5980e584c15421dcdf242.res"
+
+[deps]
+
+source_file="res://assets/models/painted_wooden_chair_01/textures/painted_wooden_chair_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/painted_wooden_chair_01_nor_gl_1k.jpg-816aee0855a5980e584c15421dcdf242.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cuqm8tmalulcn"
+path="res://.godot/imported/bar_chair_round_01_nor_gl_1k.jpg-9f8ad0af59e2b77c33bfcec6cac114ae.res"
+
+[deps]
+
+source_file="res://assets/models/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/bar_chair_round_01_nor_gl_1k.jpg-9f8ad0af59e2b77c33bfcec6cac114ae.res"]
+
+[params]
+

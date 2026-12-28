@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://uwdpmss8xqq1"
+path="res://.godot/imported/food_lime_01_nor_gl_1k.jpg-c98e0943795c71cd3c87fb6edd483c48.res"
+
+[deps]
+
+source_file="res://assets/models/food_lime_01/textures/food_lime_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/food_lime_01_nor_gl_1k.jpg-c98e0943795c71cd3c87fb6edd483c48.res"]
+
+[params]
+

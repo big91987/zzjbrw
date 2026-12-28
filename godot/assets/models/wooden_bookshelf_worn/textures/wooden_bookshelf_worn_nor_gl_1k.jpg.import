@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://c3prup5eedxhn"
+path="res://.godot/imported/wooden_bookshelf_worn_nor_gl_1k.jpg-96e2be2ff788a995de26f685260cf6fa.res"
+
+[deps]
+
+source_file="res://assets/models/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/wooden_bookshelf_worn_nor_gl_1k.jpg-96e2be2ff788a995de26f685260cf6fa.res"]
+
+[params]
+

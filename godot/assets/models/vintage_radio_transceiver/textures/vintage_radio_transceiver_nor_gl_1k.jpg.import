@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bc3v81xs8ovu8"
+path="res://.godot/imported/vintage_radio_transceiver_nor_gl_1k.jpg-dc6f6a6394c7d875c762435974d27ff2.res"
+
+[deps]
+
+source_file="res://assets/models/vintage_radio_transceiver/textures/vintage_radio_transceiver_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/vintage_radio_transceiver_nor_gl_1k.jpg-dc6f6a6394c7d875c762435974d27ff2.res"]
+
+[params]
+

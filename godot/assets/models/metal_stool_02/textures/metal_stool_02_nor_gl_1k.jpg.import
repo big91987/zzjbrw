@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://2klcom8rpdti"
+path="res://.godot/imported/metal_stool_02_nor_gl_1k.jpg-936e099d9ae3cac7b20dd635b4a02673.res"
+
+[deps]
+
+source_file="res://assets/models/metal_stool_02/textures/metal_stool_02_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/metal_stool_02_nor_gl_1k.jpg-936e099d9ae3cac7b20dd635b4a02673.res"]
+
+[params]
+

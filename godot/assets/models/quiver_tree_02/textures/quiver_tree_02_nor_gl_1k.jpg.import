@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://c1bw1knn0cbc"
+path="res://.godot/imported/quiver_tree_02_nor_gl_1k.jpg-e8e63ec6357aac512a04f64d9e842d77.res"
+
+[deps]
+
+source_file="res://assets/models/quiver_tree_02/textures/quiver_tree_02_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/quiver_tree_02_nor_gl_1k.jpg-e8e63ec6357aac512a04f64d9e842d77.res"]
+
+[params]
+

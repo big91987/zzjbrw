@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://cyiouygm5tm75"
+path="res://.godot/imported/normal.jpg-ac0dd90072fbdb1415306c8a68c5fbd1.res"
+
+[deps]
+
+source_file="res://assets/textures/aerial_sand/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-ac0dd90072fbdb1415306c8a68c5fbd1.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://d4qjpdxk8g07"
+path="res://.godot/imported/power_box_01_nor_gl_1k.jpg-eae5d79954438004684df948e3862e84.res"
+
+[deps]
+
+source_file="res://assets/models/power_box_01/textures/power_box_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/power_box_01_nor_gl_1k.jpg-eae5d79954438004684df948e3862e84.res"]
+
+[params]
+

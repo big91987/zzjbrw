@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://by6mae7h7yp3o"
+path="res://.godot/imported/weed_plant_02_nor_gl_1k.jpg-2cd8c25a5b5599ad4de0f5d555e1926a.res"
+
+[deps]
+
+source_file="res://assets/models/weed_plant_02/textures/weed_plant_02_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/weed_plant_02_nor_gl_1k.jpg-2cd8c25a5b5599ad4de0f5d555e1926a.res"]
+
+[params]
+

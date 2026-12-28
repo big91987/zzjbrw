@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://km1mf8vtf4ba"
+path="res://.godot/imported/nettle_plant_nor_gl_1k.jpg-117a0a1521d75028cd4dc1cde1c174ae.res"
+
+[deps]
+
+source_file="res://assets/models/nettle_plant/textures/nettle_plant_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/nettle_plant_nor_gl_1k.jpg-117a0a1521d75028cd4dc1cde1c174ae.res"]
+
+[params]
+

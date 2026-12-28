@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bht4t46elcnmy"
+path="res://.godot/imported/painted_wooden_table_nor_gl_1k.jpg-c4b7d9443610bdd1c7c4adc0a61b6ee6.res"
+
+[deps]
+
+source_file="res://assets/models/painted_wooden_table/textures/painted_wooden_table_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/painted_wooden_table_nor_gl_1k.jpg-c4b7d9443610bdd1c7c4adc0a61b6ee6.res"]
+
+[params]
+

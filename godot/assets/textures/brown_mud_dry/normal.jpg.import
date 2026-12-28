@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://btq8fevj0h224"
+path="res://.godot/imported/normal.jpg-bf9d4be8dec084d900fa9e2204aa018d.res"
+
+[deps]
+
+source_file="res://assets/textures/brown_mud_dry/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-bf9d4be8dec084d900fa9e2204aa018d.res"]
+
+[params]
+

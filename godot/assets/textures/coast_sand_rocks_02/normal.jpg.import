@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://drp5yaovc7rg3"
+path="res://.godot/imported/normal.jpg-c6812218fbaf9582137d6ddea28394c0.res"
+
+[deps]
+
+source_file="res://assets/textures/coast_sand_rocks_02/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-c6812218fbaf9582137d6ddea28394c0.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://kohxcuffsvl1"
+path="res://.godot/imported/normal.jpg-9e9bcb6867be882302587a47e3deb454.res"
+
+[deps]
+
+source_file="res://assets/textures/worn_tile_floor/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-9e9bcb6867be882302587a47e3deb454.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://dd5m7n5omkvgn"
+path="res://.godot/imported/metal_jerrycan_nor_gl_1k.jpg-79bbbb2a0e9e31ace4cf3ffa1c80a0d1.res"
+
+[deps]
+
+source_file="res://assets/models/metal_jerrycan/textures/metal_jerrycan_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/metal_jerrycan_nor_gl_1k.jpg-79bbbb2a0e9e31ace4cf3ffa1c80a0d1.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://xaksa78smndj"
+path="res://.godot/imported/normal.jpg-4a0038b131bb66e9cadbafb7267b6e3c.res"
+
+[deps]
+
+source_file="res://assets/textures/cliff_side/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-4a0038b131bb66e9cadbafb7267b6e3c.res"]
+
+[params]
+

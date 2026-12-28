@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://t80rvhl0dyne"
+path="res://.godot/imported/roughness.jpg-1303513f12d87fa7888ff09fdaf2e7b5.res"
+
+[deps]
+
+source_file="res://assets/textures/lichen_rock/roughness.jpg"
+dest_files=["res://.godot/imported/roughness.jpg-1303513f12d87fa7888ff09fdaf2e7b5.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bj6mewdkhiccs"
+path="res://.godot/imported/normal.jpg-0cefae6f37226498f0876e9bb91e5239.res"
+
+[deps]
+
+source_file="res://assets/textures/concrete_panels/normal.jpg"
+dest_files=["res://.godot/imported/normal.jpg-0cefae6f37226498f0876e9bb91e5239.res"]
+
+[params]
+

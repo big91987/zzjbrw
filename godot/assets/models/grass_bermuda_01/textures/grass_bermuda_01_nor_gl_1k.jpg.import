@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://2onnep4xc10"
+path="res://.godot/imported/grass_bermuda_01_nor_gl_1k.jpg-362fa81439592393cbba2e65de887b79.res"
+
+[deps]
+
+source_file="res://assets/models/grass_bermuda_01/textures/grass_bermuda_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/grass_bermuda_01_nor_gl_1k.jpg-362fa81439592393cbba2e65de887b79.res"]
+
+[params]
+

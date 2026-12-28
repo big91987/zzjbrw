@@ -1,0 +1,345 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.3.47",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "rock_face_02_0"
+    },
+    {
+      "mesh": 1,
+      "name": "bedrock-colonly"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "rock_face_section_2_proxy",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2,
+            "TEXCOORD_1": 3
+          },
+          "indices": 4,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7,
+            "TEXCOORD_1": 8
+          },
+          "indices": 9,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "rock_face_section_2_proxy.001",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 10,
+            "NORMAL": 11,
+            "TEXCOORD_0": 12,
+            "TEXCOORD_1": 13
+          },
+          "indices": 14
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 7394,
+      "max": [
+        0.44998323917388916,
+        2.334047555923462,
+        0.9375113844871521
+      ],
+      "min": [
+        -2.26054310798645,
+        -0.14102202653884888,
+        -1.188185453414917
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 7394,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 7394,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 7394,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 37497,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 5200,
+      "max": [
+        0.44998323917388916,
+        2.475745677947998,
+        0.9375113844871521
+      ],
+      "min": [
+        -2.26054310798645,
+        -2.1681039333343506,
+        -3.4642109870910645
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 5200,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 5200,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 5200,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5123,
+      "count": 26838,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 1412,
+      "max": [
+        0.4449893534183502,
+        2.473782777786255,
+        0.9322649836540222
+      ],
+      "min": [
+        -2.2591757774353027,
+        -2.1697170734405518,
+        -3.464536428451538
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5126,
+      "count": 1412,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 1412,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 1412,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5123,
+      "count": 5607,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 88728,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 88728,
+      "byteOffset": 88728,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 59152,
+      "byteOffset": 177456,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 59152,
+      "byteOffset": 236608,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 74994,
+      "byteOffset": 295760,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 62400,
+      "byteOffset": 370756,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 62400,
+      "byteOffset": 433156,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 41600,
+      "byteOffset": 495556,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 41600,
+      "byteOffset": 537156,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 53676,
+      "byteOffset": 578756,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16944,
+      "byteOffset": 632432,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16944,
+      "byteOffset": 649376,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11296,
+      "byteOffset": 666320,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11296,
+      "byteOffset": 677616,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11214,
+      "byteOffset": 688912,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 700128,
+      "uri": "rock_face_02.bin"
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "rock_face_02_nor_gl",
+      "uri": "textures/rock_face_02_nor_gl_2k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "rock_face_02_diff",
+      "uri": "textures/rock_face_02_diff_2k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "rock_face_02_rough",
+      "uri": "textures/rock_face_02_arm_2k.jpg"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "rock_face_02",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "name": "reverse"
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

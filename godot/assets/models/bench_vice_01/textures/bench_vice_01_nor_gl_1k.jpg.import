@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://draupsyp38624"
+path="res://.godot/imported/bench_vice_01_nor_gl_1k.jpg-d055a90c7c0926a383550e8d39f173e6.res"
+
+[deps]
+
+source_file="res://assets/models/bench_vice_01/textures/bench_vice_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/bench_vice_01_nor_gl_1k.jpg-d055a90c7c0926a383550e8d39f173e6.res"]
+
+[params]
+

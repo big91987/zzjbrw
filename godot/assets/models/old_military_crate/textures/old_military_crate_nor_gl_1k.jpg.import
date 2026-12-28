@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bolbof8s41yyk"
+path="res://.godot/imported/old_military_crate_nor_gl_1k.jpg-ba498a610051818c0a8b3731e435e418.res"
+
+[deps]
+
+source_file="res://assets/models/old_military_crate/textures/old_military_crate_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/old_military_crate_nor_gl_1k.jpg-ba498a610051818c0a8b3731e435e418.res"]
+
+[params]
+

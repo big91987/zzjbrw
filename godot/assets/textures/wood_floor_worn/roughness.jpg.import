@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://d3g4c2g8opgho"
+path="res://.godot/imported/roughness.jpg-9c5ab6b526f720e5a65bc60ea9f4be3a.res"
+
+[deps]
+
+source_file="res://assets/textures/wood_floor_worn/roughness.jpg"
+dest_files=["res://.godot/imported/roughness.jpg-9c5ab6b526f720e5a65bc60ea9f4be3a.res"]
+
+[params]
+

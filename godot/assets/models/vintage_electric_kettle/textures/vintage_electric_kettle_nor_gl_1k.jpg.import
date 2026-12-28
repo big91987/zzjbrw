@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://bse007wxh2sf1"
+path="res://.godot/imported/vintage_electric_kettle_nor_gl_1k.jpg-59e2491de5c9511c63b1115f858b794f.res"
+
+[deps]
+
+source_file="res://assets/models/vintage_electric_kettle/textures/vintage_electric_kettle_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/vintage_electric_kettle_nor_gl_1k.jpg-59e2491de5c9511c63b1115f858b794f.res"]
+
+[params]
+

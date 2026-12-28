@@ -1,0 +1,14 @@
+[remap]
+
+importer="redwolf.data_map"
+type="ImageTexture"
+uid="uid://506locestvdb"
+path="res://.godot/imported/namaqualand_rocks_01_nor_gl_1k.jpg-9db72c5642b8cb5a301adbb405f1950c.res"
+
+[deps]
+
+source_file="res://assets/landforms/namaqualand_rocks_01/textures/namaqualand_rocks_01_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/namaqualand_rocks_01_nor_gl_1k.jpg-9db72c5642b8cb5a301adbb405f1950c.res"]
+
+[params]
+
